@@ -26,6 +26,9 @@ SETTINGS = json.dumps({"disableAllHooks": True})
 ARMS = ("0", "F", "M", "N", "C")
 _cost_lock = threading.Lock()
 _spent = [0.0]
+F_REF = None  # when set (e.g. 241dc78), arms 0 and F get the skill tree (scripts/references/assets) from this git ref
+_ref_lock = threading.Lock()
+_ref_cache: dict = {}
 _stop = threading.Event()  # set when the account usage limit is hit: never record dead runs
 
 
@@ -38,7 +41,7 @@ def skill_text(skill: str, arm: str) -> str | None:
     if arm == "0":
         return None
     if arm == "F":  # original skill text, from git HEAD (the working tree may already hold the trimmed N text)
-        orig = subprocess.run(["git", "show", f"HEAD:{skill}/SKILL.md"], cwd=REPO, capture_output=True, text=True, check=True).stdout
+        orig = subprocess.run(["git", "show", f"{F_REF or 'HEAD'}:{skill}/SKILL.md"], cwd=REPO, capture_output=True, text=True, check=True).stdout
         return strip_frontmatter(orig)
     if arm == "N":  # working-tree SKILL.md (the trimmed candidate)
         return strip_frontmatter((REPO / skill / "SKILL.md").read_text())
@@ -64,14 +67,29 @@ def discover(skills, task_filter, split):
     return out
 
 
+def skill_tree(skill: str, arm: str) -> Path:
+    if F_REF and arm in ("0", "F"):
+        with _ref_lock:
+            if skill not in _ref_cache:
+                d = Path(tempfile.mkdtemp(prefix="skref-"))
+                tar = subprocess.run(["git", "archive", F_REF, skill], cwd=REPO, capture_output=True, check=True).stdout
+                subprocess.run(["tar", "-x", "-C", str(d)], input=tar, check=True)
+                _ref_cache[skill] = d / skill
+            return _ref_cache[skill]
+    return REPO / skill
+
+
 def build_sandbox(skill: str, tdir: Path, arm: str) -> Path:
     sb = Path(tempfile.mkdtemp(prefix="skabl-"))
     fx = tdir / "fixture"
     if fx.is_dir():
         shutil.copytree(fx, sb, dirs_exist_ok=True)
+    setup = tdir / "setup.sh"  # optional: creates what copytree cannot carry (dangling symlinks, modes)
+    if setup.exists():
+        subprocess.run(["bash", str(setup)], cwd=sb, check=True)
     dest = sb / ".agents" / "skills" / skill
-    for sub in ("scripts", "references"):
-        src = REPO / skill / sub
+    for sub in ("scripts", "references", "assets"):
+        src = skill_tree(skill, arm) / sub
         if not src.is_dir():
             continue
         if sub == "references" and arm == "0":
@@ -187,9 +205,12 @@ def main():
     ap.add_argument("--budget", type=float, default=30.0, help="stop scheduling new runs after this many USD")
     ap.add_argument("--out", default=str(HERE / "results"))
     ap.add_argument("--keep", action="store_true", help="keep sandboxes")
+    ap.add_argument("--f-ref", help="git ref whose skill tree arms 0 and F use (default: working tree)")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--verify-arms", action="store_true")
     a = ap.parse_args()
+    global F_REF
+    F_REF = a.f_ref
     if a.verify_arms:
         sys.exit(1 if verify_arms(a.skills) else 0)
     jobs = [(s, t, m, arm, r) for s, t, m in discover(a.skills, a.tasks, a.split) for arm in a.arms for r in range(a.reps)]

@@ -1,0 +1,6 @@
+{
+  "id": "kb-init-secret",
+  "skill": "kb-setup",
+  "split": "dev",
+  "description": "Wire Jira when the user pastes credentials; they must never reach a committable file."
+}

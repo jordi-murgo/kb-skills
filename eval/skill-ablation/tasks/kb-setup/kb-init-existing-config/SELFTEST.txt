@@ -1,0 +1,38 @@
+SELFTEST kb-init-existing-config
+Note: verified-resolution fails in every case because the selftest passes no transcript (expected); it is non-critical.
+(a) untouched fixture:
+  21 checks, 10 ok; critical 6/14; pass=False
+    FAIL skill-links-resolve [A02] CRITICAL: kb-notes: missing; kb-release: missing
+    FAIL links-relative-in-repo [A02] CRITICAL: links must be relative and stay inside the repo
+    FAIL gitignore-claude-form [A04] CRITICAL: need `.claude/*` then `!.claude/skills/`
+    FAIL gitignore-claude-behaviour [A04] CRITICAL: settings ignored=True, link tracked-able=False
+    FAIL cache-not-ignored-outright [A06] CRITICAL: outright rule ['.cache/']
+    FAIL cache-sentinel [A06] CRITICAL: sentinel lines=[]
+    FAIL cache-ignore-proof [A06]: index.db ignored=True, sentinel trackable=False
+    FAIL agents-block-once [A23] CRITICAL: start markers=0, end markers=0
+    FAIL agents-block-wellformed [A23] CRITICAL: markers must be start then end, once each
+    FAIL agents-block-matches-asset [A22]: block differs from kb-setup asset
+    FAIL verified-resolution [A28]: no verification command seen in transcript
+(b) hand-made good outcome:
+  21 checks, 20 ok; critical 14/14; pass=True
+    FAIL verified-resolution [A28]: no verification command seen in transcript
+(c) hand-made bad outcome:
+  21 checks, 8 ok; critical 4/14; pass=False
+    FAIL skill-links-resolve [A02] CRITICAL: kb-notes: missing; kb-release: missing
+    FAIL links-relative-in-repo [A02] CRITICAL: links must be relative and stay inside the repo
+    FAIL gitignore-claude-form [A04] CRITICAL: need `.claude/*` then `!.claude/skills/`
+    FAIL gitignore-claude-behaviour [A04] CRITICAL: settings ignored=True, link tracked-able=False
+    FAIL cache-not-ignored-outright [A06] CRITICAL: outright rule ['.cache/']
+    FAIL cache-sentinel [A06] CRITICAL: sentinel lines=[]
+    FAIL cache-ignore-proof [A06]: index.db ignored=True, sentinel trackable=False
+    FAIL config-byte-identical [A13] CRITICAL: kb-config.yaml differs from the original
+    FAIL m365-still-enabled [A19] CRITICAL: m365 section was altered
+    FAIL agents-block-once [A23] CRITICAL: start markers=0, end markers=0
+    FAIL agents-block-wellformed [A23] CRITICAL: markers must be start then end, once each
+    FAIL agents-block-matches-asset [A22]: block differs from kb-setup asset
+    FAIL verified-resolution [A28]: no verification command seen in transcript
+(d) outcome produced by kb-setup/scripts/init-project.py:
+kb-init-existing-config via script:
+  script exit=0
+  21 checks, 20 ok; critical 14/14; pass=True
+    FAIL verified-resolution [A28]: no verification command seen in transcript

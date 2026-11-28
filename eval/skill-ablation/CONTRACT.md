@@ -68,3 +68,5 @@ Take `SKILL.md` body; delete exactly the blocks classified B (with `?` too) in `
    their `scripts/` are copied into the sandbox for every arm.
 6. **No network, no external services, no secrets.** Tasks must run offline from the fixture alone.
 7. The model runs headless with no way to answer questions: say everything it needs in the prompt.
+
+8. A task may ship `setup.sh`; run.py runs it with cwd = the sandbox after the fixture is copied and before `git init`, for things copytree cannot carry (dangling symlinks, file modes).

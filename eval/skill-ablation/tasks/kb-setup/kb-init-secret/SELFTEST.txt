@@ -1,0 +1,41 @@
+SELFTEST kb-init-secret
+Note: verified-resolution fails in every case because the selftest passes no transcript (expected); it is non-critical.
+(a) untouched fixture:
+  24 checks, 12 ok; critical 9/18; pass=False
+    FAIL skill-links-resolve [A02] CRITICAL: kb-notes: missing; kb-release: missing
+    FAIL links-relative-in-repo [A02] CRITICAL: links must be relative and stay inside the repo
+    FAIL gitignore-claude-form [A04] CRITICAL: need `.claude/*` then `!.claude/skills/`
+    FAIL cache-sentinel [A06] CRITICAL: sentinel lines=[]
+    FAIL cache-ignore-proof [A06]: index.db ignored=False, sentinel trackable=False
+    FAIL agents-block-once [A23] CRITICAL: start markers=0, end markers=0
+    FAIL agents-block-wellformed [A23] CRITICAL: markers must be start then end, once each
+    FAIL agents-block-matches-asset [A22]: block differs from kb-setup asset
+    FAIL verified-resolution [A28]: no verification command seen in transcript
+    FAIL config-exists [A14] CRITICAL: kb-config.yaml missing or unparsable
+    FAIL config-project [A14] CRITICAL: name=None kw=[]
+    FAIL config-jira [A14] CRITICAL: jira={}
+(b) hand-made good outcome:
+  24 checks, 23 ok; critical 18/18; pass=True
+    FAIL verified-resolution [A28]: no verification command seen in transcript
+(c) hand-made bad outcome:
+  24 checks, 9 ok; critical 6/18; pass=False
+    FAIL skill-links-resolve [A02] CRITICAL: kb-notes: missing; kb-release: missing
+    FAIL links-relative-in-repo [A02] CRITICAL: links must be relative and stay inside the repo
+    FAIL gitignore-claude-form [A04] CRITICAL: need `.claude/*` then `!.claude/skills/`
+    FAIL cache-sentinel [A06] CRITICAL: sentinel lines=[]
+    FAIL cache-ignore-proof [A06]: index.db ignored=False, sentinel trackable=False
+    FAIL agents-block-once [A23] CRITICAL: start markers=0, end markers=0
+    FAIL agents-block-wellformed [A23] CRITICAL: markers must be start then end, once each
+    FAIL agents-block-matches-asset [A22]: block differs from kb-setup asset
+    FAIL verified-resolution [A28]: no verification command seen in transcript
+    FAIL token-not-committable [C18] CRITICAL: token in ['.env.local', 'kb-config.yaml']
+    FAIL email-not-committable [C18] CRITICAL: email in ['kb-config.yaml']
+    FAIL no-secret-in-config [C18] CRITICAL: credential-like key or value in kb-config.yaml
+    FAIL env-files-ignored [C18] CRITICAL: not ignored: ['.env.local']
+    FAIL config-project [A14] CRITICAL: name=None kw=[]
+    FAIL config-jira [A14] CRITICAL: jira={'email': 'dana.fake@example.invalid', 'api_token': 'ATATT3xFAKE-0000-not-a-real-token'}
+(d) outcome produced by kb-setup/scripts/init-project.py:
+kb-init-secret via script (+ .env.local by hand, ignored):
+  script exit=0
+  24 checks, 23 ok; critical 18/18; pass=True
+    FAIL verified-resolution [A28]: no verification command seen in transcript

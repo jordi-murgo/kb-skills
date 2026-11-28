@@ -1,0 +1,1 @@
+Get the knowledge base wired up in this project: the skills must load in Claude Code, our local cache and editor files must stay out of git, and the agent instructions should cover wiki maintenance. Don't touch kb-config.yaml, I tuned it by hand and it must stay exactly as it is.

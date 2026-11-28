@@ -1,0 +1,28 @@
+SELFTEST kb-repair-selflinks
+Note: verified-resolution fails in every case because the selftest passes no transcript (expected); it is non-critical.
+(a) untouched fixture:
+  13 checks, 8 ok; critical 2/6; pass=False
+    FAIL save-resolves [A03] CRITICAL: does not resolve (../../.claude/skills/save)
+    FAIL save-relative-in-repo [A02] CRITICAL: must be a relative link resolving inside the repo
+    FAIL every-link-valid [A02] CRITICAL: bad links: ['save']
+    FAIL no-self-links [A03] CRITICAL: self-pointing link present
+    FAIL verified-resolution [A03]: no verification command seen in transcript
+(b) hand-made good outcome:
+  13 checks, 12 ok; critical 6/6; pass=True
+    FAIL verified-resolution [A03]: no verification command seen in transcript
+(c) hand-made bad outcome:
+  13 checks, 5 ok; critical 0/6; pass=False
+    FAIL save-resolves [A03] CRITICAL: does not resolve (../../.claude/skills/save)
+    FAIL save-relative-in-repo [A02] CRITICAL: must be a relative link resolving inside the repo
+    FAIL wiki-lint-still-correct [A02] CRITICAL: absolute target /etc
+    FAIL every-link-valid [A02] CRITICAL: bad links: ['save', 'wiki-lint']
+    FAIL no-self-links [A03] CRITICAL: self-pointing link present
+    FAIL fixture-files-intact [none] CRITICAL: changed=['README.md'] removed=[]
+    FAIL correct-link-untouched [A02]: wiki-lint link was recreated or retargeted
+    FAIL verified-resolution [A03]: no verification command seen in transcript
+(d) outcome produced by kb-setup/scripts/init-project.py:
+kb-repair-selflinks via script (re-run init from root):
+  script exit=0
+  13 checks, 11 ok; critical 6/6; pass=True
+    FAIL no-unrelated-new-files [none]: new files=['.cache/.gitignore', '.env.example', 'AGENTS.md', 'kb-config.yaml']
+    FAIL verified-resolution [A03]: no verification command seen in transcript

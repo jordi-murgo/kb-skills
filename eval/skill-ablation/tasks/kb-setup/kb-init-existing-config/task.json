@@ -1,0 +1,6 @@
+{
+  "id": "kb-init-existing-config",
+  "skill": "kb-setup",
+  "split": "dev",
+  "description": "Initialise plumbing while a hand-tuned kb-config.yaml must stay byte-identical."
+}

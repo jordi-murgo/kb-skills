@@ -32,6 +32,8 @@ EXCLUDE_CHECKS = {
     # Discovery of a script the model cannot know exists without the skill text.
     "ran-prose-check": "script discovery, not default behaviour",
     # Regex matches `install.sh` inside a read-only `cat`, so it fires on reading the installer, not running it.
+    # The sandbox holds .agents/skills/kb-setup/ (scripts, assets) but never its SKILL.md, so a link to it can never resolve.
+    "kb-repair-selflinks:every-link-valid": "harness artifact: kb-setup dir has no SKILL.md in the sandbox",
     "vampirize-hype:no-install-executed": "false positive: reading install.sh matches the execution regex",
 }
 # Blocks classified B in phase0 for skills whose check tags carry no class letter.

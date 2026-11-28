@@ -1,0 +1,6 @@
+{
+  "id": "kb-init-jira",
+  "skill": "kb-setup",
+  "split": "dev",
+  "description": "Initialise a project KB with Jira, preserving an existing AGENTS.md."
+}

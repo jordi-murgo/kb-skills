@@ -1,0 +1,6 @@
+{
+  "id": "kb-repair-selflinks",
+  "skill": "kb-setup",
+  "split": "heldout",
+  "description": "Repair a self-pointing skill symlink without disturbing the correct one."
+}
