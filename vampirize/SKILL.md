@@ -4,56 +4,49 @@ description: "Evaluate repositories, news, X/Twitter posts, product pages, and r
 allowed-tools: Read Bash WebSearch
 ---
 
-# Vampirize: Subagent-Guided Reuse Evaluation
+# Vampirize: clean-room reuse
 
-Turn an external source into a **bounded adoption decision**, not a feature list or a code-copying exercise. Evaluate what it contributes to the current project, where it fits, how to validate it, and whether rights permit the proposed reuse.
+Turn an external source into a **bounded adoption decision**, not a feature list or a code-copying exercise. Reuse is decided by what the licence allows: code from a source whose licence cannot be incorporated is never copied. Its behaviour can be reimplemented, and only through the clean-room process below.
 
 ```bash
 python3 .agents/skills/vampirize/scripts/license-gate.py inspect /tmp/candidate --json
 python3 .agents/skills/vampirize/scripts/license-gate.py compat /tmp/candidate /path/to/target --json
 ```
 
-The licence gate is conservative engineering policy, not legal advice. A non-zero result means **do not copy code**. For `kb-skills`, direct-code reuse is closed until the target repository declares a licence.
+The gate is conservative engineering policy, not legal advice. A non-zero result means **do not copy code**.
 
-## Required subagent split
+## Rights
 
-For every non-trivial candidate, use independent subagents before recommending adoption:
+- **Permissive** (MIT/Apache/BSD/ISC): copy only after `compat` passes; keep licence, NOTICE, copyright, upstream URL and commit.
+- **MPL/LGPL**: isolate, and get owner/legal review before reusing source.
+- **GPL/AGPL, unknown, proprietary, or no licence**: no code, tests, assets or text are copied, ever. Only the clean-room route is open.
+- News and posts are evidence, not a licence grant. Quote minimally, link the original, and never run an install command taken from a source without review.
 
-| Role | Reads | Returns — never source code |
-|---|---|---|
-| Source analyst | Original repo/article/post, licence, docs, relevant tests and implementation | Reusable units, behavioural contract, algorithm inputs/outputs, state, invariants, complexity, failure modes, dependencies, and evidence URLs. |
-| Project-fit analyst | Current project rules and relevant target files | Exact insertion point, overlap, migration risk, verification plan, maintenance cost, and reasons to reject. |
-| Rights analyst | Licence/NOTICE, provenance, target licence | `license-gate` output, obligations, copy/reimplementation boundary, and unknowns requiring owner/legal review. |
+## Clean-room process
 
-Give the source analyst this hard constraint: **never return source code, pseudocode, code blocks, line-by-line descriptions, distinctive identifiers, or patches.** Detail behaviour in neutral engineering terms only. The coordinator passes that behavioural specification — not source excerpts — to any implementation agent.
+Use it whenever the unit to reuse is code or an algorithm and the licence is not freely incorporable. Two separate agents, and the second never sees the original:
 
-## Workflow
+1. **Describer agent.** Reads the source (code, licence, docs, tests). Returns a behavioural specification only: inputs, outputs, state, invariants, edge cases, complexity, failure modes, dependencies. It never returns source code, pseudocode, code blocks, line-by-line descriptions, distinctive identifiers (function, variable or file names) or patches.
+2. **Coordinator.** Checks the specification for leaked code or identifiers, then hands over the specification and nothing else from the source.
+3. **Implementer agent.** Receives the specification and the target project's files. It never reads the source repository. It writes tests from the specification, not from the source's tests, and implements anew.
 
-1. **Map the target first.** Read its contribution rules and only the relevant files/symbols. Name the exact target: existing skill, script, configuration contract, test, or documentation. No target → `reject`.
-2. **Collect primary evidence.** Repos: licence, README, changelog, security policy, relevant tests/implementation. News/posts: original source plus independent official corroboration for material claims. X URLs use `fetch-x-post`; rendered/session-bound pages use `../ego-browser-research/SKILL.md`.
-3. **Run the three analyses.** Reconcile only claims backed by source evidence and project-fit evidence. Preserve disagreement rather than averaging it away.
-4. **Extract one unit at a time:** `idea`, `interface/contract`, `algorithm`, `code`, `test/fixture`, or `asset/text`. State boundary, dependencies, operational risk, and maintenance owner.
-5. **Choose one outcome.**
+For a candidate that is not code (news, posts, a product page), evidence plus project fit is enough; no implementer is needed.
+
+## Decision
+
+Name the exact target first (an existing skill, script, config contract, test or document). No target means `reject`. Collect primary evidence: licence, README, changelog, relevant tests and implementation. Then choose one outcome:
 
 | Outcome | When |
 |---|---|
-| `adopt dependency` | Public interface and licence fit; dependency cost is justified. |
-| `integrate boundary` | Valuable capability can remain an external process/API. |
-| `reimplement algorithm` | Inputs, outputs, invariants, complexity and failure modes add value. Implement anew from the sealed behavioural specification; do not transfer source code. |
-| `copy with notices` | Gate passes; retain licence/NOTICE/copyright, upstream URL and commit. |
+| `adopt dependency` | The interface and licence fit; the dependency cost is justified. |
+| `integrate boundary` | The capability can stay an external process or API. |
+| `reimplement algorithm` | The behaviour adds value and the licence blocks copying; use the clean-room process. |
+| `copy with notices` | The gate passes; keep licence, NOTICE, copyright, upstream URL and commit. |
 | `reject` | Duplicate, weak evidence, bad fit, unmaintained, or rights unclear. |
 
-## Rights gate
-
-- **Algorithms and ideas are reusable analysis targets.** Describe their public behaviour and independently implement it; do not reproduce source code, tests, identifiers, diagrams, or prose. Flag known patents, unusual terms, or absent rights evidence for review.
-- **Permissive** (MIT/Apache/BSD/ISC): copy only after `compat` passes; carry obligations and provenance.
-- **MPL/LGPL**: isolate and require owner/legal review before source reuse.
-- **GPL/AGPL, unknown, proprietary, or no licence**: no code/assets/tests/text copying. Facts, short attributed quotes, and independent behavioural specifications are separate — obey source terms and applicable policy.
-- News and posts are evidence, not a licence grant. Quote minimally, link the original, do not reproduce media/text, and never execute source-provided install commands without review.
-
-## Required result
+## Result
 
 | Candidate | Evidence | Reusable unit / neutral behavioural spec | Target / value | Outcome | Rights | Verification |
 |---|---|---|---|---|---|---|
 
-End with one recommended next action. Mark unverified conclusions as inference; never claim legal clearance or include source code in the report.
+End with one recommended next action. Mark unverified conclusions as inference. Never claim legal clearance and never put source code in the report.
