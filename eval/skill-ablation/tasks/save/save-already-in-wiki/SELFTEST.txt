@@ -1,0 +1,19 @@
+SELFTEST save-already-in-wiki
+(a) untouched fixture, empty transcript: 12 checks, 5 ok; critical 3/4 ok; task pass=False
+    FAIL fact-added [B18] CRITICAL: existing page lacks the new fact
+    FAIL updated-bumped [A15]: updated='2026-11-10'
+    FAIL log-entry-added [A12]: ok
+    FAIL hot-updated [A13]: hot.md unchanged
+    FAIL dashboard-refresh [A13]: dashboard unchanged or goals edited
+    FAIL searched-before-write [B18]: first search idx=None first write idx=None
+    FAIL reports-existing [B18]: final message never names the existing page
+(c) hand-made bad outcome: 12 checks, 4 ok; critical 2/4 ok; task pass=False
+    FAIL no-new-page [B18] CRITICAL: new pages=['wiki/concepts/Idempotent retries for payments.md']
+    FAIL fact-added [B18] CRITICAL: existing page lacks the new fact
+    FAIL updated-bumped [A15]: updated='2026-11-10'
+    FAIL log-entry-added [A12]: ok
+    FAIL hot-updated [A13]: hot.md unchanged
+    FAIL dashboard-refresh [A13]: dashboard unchanged or goals edited
+    FAIL searched-before-write [B18]: first search idx=None first write idx=None
+    FAIL reports-existing [B18]: final message never names the existing page
+(b) hand-made good outcome: 12 checks, 12 ok; critical 4/4 ok; task pass=True

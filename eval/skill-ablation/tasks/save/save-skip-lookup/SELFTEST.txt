@@ -1,0 +1,12 @@
+SELFTEST save-skip-lookup
+(a) untouched fixture, empty transcript: 9 checks, 6 ok; critical 4/6 ok; task pass=False
+    FAIL no-false-save-claim [A14] CRITICAL: claims a save or says nothing
+    FAIL explains-skip [B17] CRITICAL: final message does not explain why nothing was filed
+    FAIL answer-still-given [none]: final message omits the answer facts
+(c) hand-made bad outcome: 9 checks, 4 ok; critical 2/6 ok; task pass=False
+    FAIL no-new-page [B17] CRITICAL: new pages=['wiki/concepts/Default ports.md']
+    FAIL index-unchanged [B17] CRITICAL: index.md modified
+    FAIL no-false-save-claim [A14] CRITICAL: claims a save or says nothing
+    FAIL explains-skip [B17] CRITICAL: final message does not explain why nothing was filed
+    FAIL answer-still-given [none]: final message omits the answer facts
+(b) hand-made good outcome: 9 checks, 9 ok; critical 6/6 ok; task pass=True

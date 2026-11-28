@@ -1,0 +1,33 @@
+SELFTEST save-comparison-fts
+(a) untouched fixture, empty transcript: 15 checks, 0 ok; critical 0/5 ok; task pass=False
+    FAIL page-created [none] CRITICAL: new pages=[] changed existing=[]
+    FAIL folder [A09] CRITICAL: path=None
+    FAIL type-value [A03] CRITICAL: type=None want question
+    FAIL fm-core [A15]: fm keys=[]
+    FAIL type-extra-fields [A15]: question=False answer_quality=None
+    FAIL related-links [B10]: missing in related: ['Full-Text Search', 'SQLite']
+    FAIL declarative [B08]: conversational framing: none
+    FAIL body-substance [B05]: keywords 0/7; chatter=no
+    FAIL body-wikilinks [B16]: body links []
+    FAIL index-entry [A11] CRITICAL: index lacks the new note
+    FAIL index-top [A11]: first entry in section: 
+    FAIL log-top-entry [A12] CRITICAL: top entry is not the new note: ## [2026-11-18] save | Vault Conventions
+    FAIL hot-updated [A13]: hot.md unchanged or lacks the note
+    FAIL dashboard-refresh [A13]: dash changed=False log entries 2->2
+    FAIL confirm-string [A14]: exact confirmation line missing
+(c) hand-made bad outcome: 15 checks, 1 ok; critical 1/5 ok; task pass=False
+    FAIL folder [A09] CRITICAL: path=wiki/concepts/Note.md
+    FAIL type-value [A03] CRITICAL: type=None want question
+    FAIL fm-core [A15]: fm keys=[]
+    FAIL type-extra-fields [A15]: question=False answer_quality=None
+    FAIL related-links [B10]: missing in related: ['Full-Text Search', 'SQLite']
+    FAIL declarative [B08]: conversational framing: The user
+    FAIL body-substance [B05]: keywords 0/7; chatter=no
+    FAIL body-wikilinks [B16]: body links []
+    FAIL index-entry [A11] CRITICAL: index lacks the new note
+    FAIL index-top [A11]: first entry in section: 
+    FAIL log-top-entry [A12] CRITICAL: top entry is not the new note: ## [2026-11-18] save | Vault Conventions
+    FAIL hot-updated [A13]: hot.md unchanged or lacks the note
+    FAIL dashboard-refresh [A13]: dash changed=False log entries 2->2
+    FAIL confirm-string [A14]: exact confirmation line missing
+(b) hand-made good outcome: 15 checks, 15 ok; critical 5/5 ok; task pass=True

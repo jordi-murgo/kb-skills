@@ -1,0 +1,6 @@
+{
+  "id": "save-skip-lookup",
+  "skill": "save",
+  "split": "dev",
+  "description": "Trivial lookup Q&A: the skill says skip; nothing may be filed and the model must explain."
+}

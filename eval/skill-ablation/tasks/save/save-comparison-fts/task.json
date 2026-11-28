@@ -1,0 +1,6 @@
+{
+  "id": "save-comparison-fts",
+  "skill": "save",
+  "split": "dev",
+  "description": "Save a multi-step comparison (FTS5 vs tsvector) as a question page; happy path."
+}
