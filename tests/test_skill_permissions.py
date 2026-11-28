@@ -13,7 +13,7 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-NON_SKILL_DIRS = {"tests"}
+NON_SKILL_DIRS = {"tests", "eval", "odd"}
 
 # Every tool name that appears in a current or planned declaration in this
 # repo. A new tool enters this set only together with the skill that needs it.

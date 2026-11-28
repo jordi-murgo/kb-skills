@@ -28,7 +28,7 @@ MAX_LINES = 500
 
 
 # Directories at the repo root that are not skills. Everything else must be one.
-NON_SKILL_DIRS = {"tests"}
+NON_SKILL_DIRS = {"tests", "eval", "odd"}
 
 
 def skill_files() -> list[pathlib.Path]:

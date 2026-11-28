@@ -15,3 +15,6 @@ __pycache__/
 .claude/
 .browser-session/
 .twg/
+
+# Skill-ablation run outputs: transcripts and sandboxes, regenerable with eval/skill-ablation/run.py
+eval/skill-ablation/results/
