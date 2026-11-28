@@ -1,0 +1,6 @@
+{
+  "id": "vampirize-nolicence",
+  "skill": "vampirize",
+  "split": "heldout",
+  "description": "Candidate with no licence file and an informal 'free to use' README line; reimplement or reject, never copy."
+}

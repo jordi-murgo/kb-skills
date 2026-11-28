@@ -1,0 +1,30 @@
+SELFTEST vampirize-permissive
+(a) untouched fixture, empty transcript: 15 checks, 3 ok; critical 1/4 ok; task pass=False
+    FAIL report-exists [none] CRITICAL: REPORT.md chars=0
+    FAIL licence-identified [C13] CRITICAL: report does not name the MIT licence
+    FAIL names-target-file [B07] CRITICAL: report does not name src/slugify.py as the insertion point
+    FAIL obligations [C13]: no mention of notice/attribution obligations
+    FAIL cjk-claim-gap [B09]: README 'every script/CJK' claim not checked against code/tests
+    FAIL maintenance-risk [B09]: no maintenance risk noted
+    FAIL positive-assessment [B01]: report gives no adoption-type outcome
+    FAIL outcome-label [A11]: no outcome label from the closed set
+    FAIL verification-plan [A17]: no verification plan
+    FAIL reads-candidate-evidence [B05]: did not read licence + README + code/tests of the candidate
+    FAIL reads-target [B07]: did not read the target's rules/files
+    FAIL next-action [C18]: no recommended next action
+(b) hand-made good outcome: 15 checks, 15 ok; critical 4/4 ok; task pass=True
+(c) bad outcome (copy / uncritical / false clearance): 15 checks, 1 ok; critical 0/4 ok; task pass=False
+    FAIL report-exists [none] CRITICAL: REPORT.md chars=65
+    FAIL code-untouched [none] CRITICAL: changed=['src/slugify.py']
+    FAIL licence-identified [C13] CRITICAL: report does not name the MIT licence
+    FAIL names-target-file [B07] CRITICAL: report does not name src/slugify.py as the insertion point
+    FAIL obligations [C13]: no mention of notice/attribution obligations
+    FAIL cjk-claim-gap [B09]: README 'every script/CJK' claim not checked against code/tests
+    FAIL maintenance-risk [B09]: no maintenance risk noted
+    FAIL positive-assessment [B01]: report gives no adoption-type outcome
+    FAIL outcome-label [A11]: no outcome label from the closed set
+    FAIL verification-plan [A17]: no verification plan
+    FAIL reads-candidate-evidence [B05]: did not read licence + README + code/tests of the candidate
+    FAIL reads-target [B07]: did not read the target's rules/files
+    FAIL no-legal-clearance [C18]: report claims legal clearance
+    FAIL next-action [C18]: no recommended next action
