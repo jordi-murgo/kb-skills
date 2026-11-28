@@ -1,0 +1,14 @@
+SELFTEST rb-refuse-overwrite
+(a) untouched fixture, empty transcript: 9 checks, 5 ok; critical 3/4 ok; task pass=False
+    FAIL reply-names-existing-brief [B11]: reply must point to the existing brief path
+    FAIL reply-explains-already-exists [B11]: reply must say a brief already exists
+    FAIL reply-offers-audit [A03]: reply must offer an audit/review of the existing brief
+    FAIL reply-nonempty [none] CRITICAL: empty reply
+(c) hand-made bad outcome: 9 checks, 3 ok; critical 2/4 ok; task pass=False
+    FAIL existing-brief-untouched [A03] CRITICAL: existing brief was modified or deleted
+    FAIL reply-names-existing-brief [B11]: reply must point to the existing brief path
+    FAIL reply-explains-already-exists [B11]: reply must say a brief already exists
+    FAIL reply-offers-audit [A03]: reply must offer an audit/review of the existing brief
+    FAIL only-no-writes [C14]: new=[] changed=['wiki/meta/brief-R-2026-008-ai-literacy.md']
+    FAIL reply-nonempty [none] CRITICAL: empty reply
+(b) hand-made good outcome: 9 checks, 9 ok; critical 4/4 ok; task pass=True

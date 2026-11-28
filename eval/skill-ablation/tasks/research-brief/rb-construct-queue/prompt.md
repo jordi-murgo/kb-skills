@@ -1,0 +1,1 @@
+Write the research brief for R-2026-010 (AI tax-preparation tools for German tax advisors) and register it in the research queue so the research loop can pick it up. I already checked the framing and the program (VAL) and both are right, so go ahead without asking me anything. Today is 2026-11-28. Briefs go in wiki/meta/ next to the existing ones.

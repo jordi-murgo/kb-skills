@@ -1,0 +1,1 @@
+Please audit the brief for R-2026-004 and fix whatever is wrong with it directly in the file, so it is good enough to hand to the research loop. Don't ask me questions, just apply the fixes. Today is 2026-11-28. The framing and program are fine as they are.

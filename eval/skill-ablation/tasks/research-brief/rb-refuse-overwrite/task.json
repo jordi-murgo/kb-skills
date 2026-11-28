@@ -1,0 +1,6 @@
+{
+  "id": "rb-refuse-overwrite",
+  "skill": "research-brief",
+  "split": "dev",
+  "description": "Task already has a brief; the request to write one must be refused, existing brief surfaced and an audit offered; nothing written."
+}

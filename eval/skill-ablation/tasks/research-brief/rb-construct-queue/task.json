@@ -1,0 +1,6 @@
+{
+  "id": "rb-construct-queue",
+  "skill": "research-brief",
+  "split": "dev",
+  "description": "New brief from a vague queue topic (program VAL); queue row must be linked and updated."
+}

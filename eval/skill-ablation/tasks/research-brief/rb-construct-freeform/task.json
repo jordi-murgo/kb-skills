@@ -1,0 +1,6 @@
+{
+  "id": "rb-construct-freeform",
+  "skill": "research-brief",
+  "split": "heldout",
+  "description": "Free-form topic, no task id: register a new queue row (next free id, program TECH) and write the brief; DE quota not required."
+}

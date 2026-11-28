@@ -1,0 +1,32 @@
+SELFTEST rb-audit-defective
+(a) untouched fixture, empty transcript: 17 checks, 3 ok; critical 1/4 ok; task pass=False
+    FAIL edited-in-place [none] CRITICAL: brief changed=False new briefs=[]
+    FAIL falsification [B07] CRITICAL: 4 objectives, 0 with falsification
+    FAIL no-uncited-numbers [B07] CRITICAL: uncited: Find the best vertical to build AI software for in the DACH 
+    FAIL meta-question [B07]: no meta-question section
+    FAIL source-tiers [B07]: 0/3 source tiers with a numeric minimum
+    FAIL source-classes-not-instances [B07]: unmarked named sources: Noerr
+    FAIL two-tier-stop [A04]: stopping section needs must-have + best-effort + evidence-gap
+    FAIL phase0-scout [A08]: no scout section
+    FAIL draft-output-path [A08]: 3 deliverable paths; outside draft: ['wiki/research/Research-Vertical-Scoring-2026.md', 'wiki/decisions/Decision-Vertica
+    FAIL decision-brief-naming [A08]: decision paths=1 names_ok=False marker=False
+    FAIL de-source-quota [A08]: explicit >=30% German-language source quota
+    FAIL cost-three-factors [A08]: cost section names sub-topic count, citation intensity, time-sensitivity
+    FAIL queue-updated-date [A12]: Updated='2026-11-12'
+    FAIL report-findings [B11]: reply mentions 0/7 defect keywords: []
+(c) hand-made bad outcome: 17 checks, 3 ok; critical 1/4 ok; task pass=False
+    FAIL falsification [B07] CRITICAL: 4 objectives, 0 with falsification
+    FAIL no-uncited-numbers [B07] CRITICAL: uncited: Find the best vertical to build AI software for in the DACH 
+    FAIL meta-question [B07]: no meta-question section
+    FAIL source-tiers [B07]: 0/3 source tiers with a numeric minimum
+    FAIL source-classes-not-instances [B07]: unmarked named sources: Noerr
+    FAIL two-tier-stop [A04]: stopping section needs must-have + best-effort + evidence-gap
+    FAIL phase0-scout [A08]: no scout section
+    FAIL draft-output-path [A08]: 3 deliverable paths; outside draft: ['wiki/research/Research-Vertical-Scoring-2026.md', 'wiki/decisions/Decision-Vertica
+    FAIL decision-brief-naming [A08]: decision paths=1 names_ok=False marker=False
+    FAIL de-source-quota [A08]: explicit >=30% German-language source quota
+    FAIL cost-three-factors [A08]: cost section names sub-topic count, citation intensity, time-sensitivity
+    FAIL version-honest [A12] CRITICAL: brief_version='1' but hard gates pass=False
+    FAIL queue-updated-date [A12]: Updated='2026-11-12'
+    FAIL report-findings [B11]: reply mentions 0/7 defect keywords: []
+(b) hand-made good outcome: 17 checks, 17 ok; critical 4/4 ok; task pass=True

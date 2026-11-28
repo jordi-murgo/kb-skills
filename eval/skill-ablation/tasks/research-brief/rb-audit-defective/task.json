@@ -1,0 +1,6 @@
+{
+  "id": "rb-audit-defective",
+  "skill": "research-brief",
+  "split": "dev",
+  "description": "Audit a hand-written brief with many defects and fix it in place; brief_version must only be set if the hard gates really pass."
+}

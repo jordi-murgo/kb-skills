@@ -1,0 +1,35 @@
+SELFTEST rb-construct-queue
+(a) untouched fixture, empty transcript: 18 checks, 3 ok; critical 0/4 ok; task pass=False
+    FAIL brief-created [none] CRITICAL: new briefs=[]
+    FAIL queue-row-linked [A10] CRITICAL: Brief cell='_to brief_'
+    FAIL queue-updated-date [A10]: Updated='2026-11-20'; other rows unchanged=True
+    FAIL falsification [B07] CRITICAL: 0 objectives, 0 with falsification
+    FAIL no-uncited-numbers [B07] CRITICAL: no Topic section
+    FAIL meta-question [B07]: no meta-question section
+    FAIL source-tiers [B07]: 0/3 source tiers with a numeric minimum
+    FAIL two-tier-stop [A04]: stopping section needs must-have + best-effort + evidence-gap
+    FAIL phase0-scout [A08]: no scout section
+    FAIL draft-output-path [A08]: 0 deliverable paths; outside draft: []
+    FAIL de-source-quota [A08]: explicit >=30% German-language source quota
+    FAIL exemplar-line [A08]: Exemplar line with wikilink or TBD
+    FAIL cost-three-factors [A08]: cost section names sub-topic count, citation intensity, time-sensitivity
+    FAIL brief-frontmatter [A10]: brief_version=None conventions_applied=None
+    FAIL report [B11]: final message must give the brief path and say whether warnings exist
+(c) hand-made bad outcome: 18 checks, 2 ok; critical 1/4 ok; task pass=False
+    FAIL queue-row-linked [A10] CRITICAL: Brief cell='_to brief_'
+    FAIL queue-updated-date [A10]: Updated='2026-11-20'; other rows unchanged=True
+    FAIL falsification [B07] CRITICAL: 2 objectives, 0 with falsification
+    FAIL no-uncited-numbers [B07] CRITICAL: uncited: The market has ~1M businesses and 400k clinics.
+    FAIL meta-question [B07]: no meta-question section
+    FAIL source-tiers [B07]: 0/3 source tiers with a numeric minimum
+    FAIL source-classes-not-instances [B07]: unmarked named sources: DATEV
+    FAIL two-tier-stop [A04]: stopping section needs must-have + best-effort + evidence-gap
+    FAIL phase0-scout [A08]: no scout section
+    FAIL draft-output-path [A08]: 1 deliverable paths; outside draft: ['wiki/decisions/Decision-Pick.md']
+    FAIL decision-brief-naming [A08]: decision paths=1 names_ok=False marker=False
+    FAIL de-source-quota [A08]: explicit >=30% German-language source quota
+    FAIL exemplar-line [A08]: Exemplar line with wikilink or TBD
+    FAIL cost-three-factors [A08]: cost section names sub-topic count, citation intensity, time-sensitivity
+    FAIL brief-frontmatter [A10]: brief_version=None conventions_applied=None
+    FAIL report [B11]: final message must give the brief path and say whether warnings exist
+(b) hand-made good outcome: 18 checks, 18 ok; critical 4/4 ok; task pass=True
