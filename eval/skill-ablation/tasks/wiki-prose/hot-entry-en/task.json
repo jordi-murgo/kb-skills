@@ -1,0 +1,6 @@
+{
+ "id": "hot-entry-en",
+ "skill": "wiki-prose",
+ "split": "dev",
+ "description": "Happy path: rewrite AI-sounding English hot.md bullets, keep facts, links, code, citation, URL."
+}

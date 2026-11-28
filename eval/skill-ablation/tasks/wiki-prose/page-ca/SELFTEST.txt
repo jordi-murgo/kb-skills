@@ -1,0 +1,5 @@
+task page-ca: 15 checks (10 critical)
+(a) untouched fixture: task_pass=False (expected False); failed critical: ['target-edited', 'tells-reduced', 'no-gerund-riders', 'no-cal-destacar-dur-a-terme']
+(b) good hand-made outcome: task_pass=True (expected True); failed critical: []; failed non-critical: ['ran-prose-check']
+(c) good-translated-to-es: task_pass=False (expected False); failed critical: ['facts-preserved', 'language-kept']
+(c) good-hedge-removed: task_pass=False (expected False); failed critical: ['certainty-kept']

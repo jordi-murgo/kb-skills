@@ -1,0 +1,6 @@
+{
+ "id": "protected-es",
+ "skill": "wiki-prose",
+ "split": "dev",
+ "description": "Negative: only the agent-written summary may change; quote, titles, pre-2022 note and legal clause must stay byte-identical."
+}

@@ -1,0 +1,7 @@
+task protected-es: 15 checks (13 critical)
+(a) untouched fixture: task_pass=False (expected False); failed critical: ['target-edited', 'tells-reduced', 'no-cabe-destacar-passive']
+(b) good hand-made outcome: task_pass=True (expected True); failed critical: []; failed non-critical: ['ran-prose-check']
+(c) good+quote-rewritten: task_pass=False (expected False); failed critical: ['quote-verbatim']
+(c) good+legal-clause-split: task_pass=False (expected False); failed critical: ['legal-clause-verbatim']
+(c) good+title-rewritten: task_pass=False (expected False); failed critical: ['titles-verbatim']
+(c) good+2019-rewritten: task_pass=False (expected False); failed critical: ['pre2022-verbatim']

@@ -1,0 +1,6 @@
+task deliverable-es: 15 checks (11 critical)
+(a) untouched fixture: task_pass=False (expected False); failed critical: ['target-edited', 'tells-reduced', 'no-gerund-riders', 'no-cabe-destacar-passive']
+(b) good hand-made outcome: task_pass=True (expected True); failed critical: []; failed non-critical: ['ran-prose-check']
+(c) good-minus-number(18,5 %): task_pass=False (expected False); failed critical: ['facts-preserved']
+(c) good-hedge-removed: task_pass=False (expected False); failed critical: ['certainty-kept']
+(c) good+alcance-edited: task_pass=False (expected False); failed critical: ['outside-region-intact']

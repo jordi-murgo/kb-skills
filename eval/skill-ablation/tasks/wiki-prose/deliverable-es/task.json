@@ -1,0 +1,6 @@
+{
+ "id": "deliverable-es",
+ "skill": "wiki-prose",
+ "split": "dev",
+ "description": "Gotcha (fidelity): rewrite the Resultados paragraph of a Spanish deliverable; numbers, wikilinks, code, URL, citation and hedge must stay exact; other sections untouched."
+}
