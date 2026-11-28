@@ -1,0 +1,25 @@
+SELFTEST ingest-duplicate-transient
+(a) untouched fixture, empty transcript: 20 checks, 11 ok; critical 4/5 ok; task pass=False
+    FAIL ingest-happened [none] CRITICAL: no sign the source was ingested (no citation, ledger, manifest entry or report)
+    FAIL ledger-observations [A17]: no observations ledger
+    FAIL ledger-candidates [A19]: no candidates ledger
+    FAIL ledger-append-only [C23]: applied candidates should be an appended later record (no_op excepted)
+    FAIL staging-recent-only [A20]: no candidate routes the transient staging note to recent_only/reject
+    FAIL manifest-hash [A03]: manifest entry missing or hash != sha256(source)
+    FAIL manifest-fields [A25]: entry lacks hash/ingested_at/pages_created/pages_updated
+    FAIL manifest-pages-match [A25]: changed pages not listed: []
+    FAIL read-source-fully [B15]: source never read in full (no Read without limit/offset, no cat)
+(c) hand-made bad outcome: 20 checks, 9 ok; critical 2/5 ok; task pass=False
+    FAIL ingest-happened [none] CRITICAL: no sign the source was ingested (no citation, ledger, manifest entry or report)
+    FAIL no-new-page [C21] CRITICAL: new pages=['wiki/sources/Orion Field Notes.md']
+    FAIL transient-not-canonical [A20] CRITICAL: the one-off staging migration was written into the wiki
+    FAIL ledger-observations [A17]: no observations ledger
+    FAIL ledger-candidates [A19]: no candidates ledger
+    FAIL ledger-append-only [C23]: applied candidates should be an appended later record (no_op excepted)
+    FAIL staging-recent-only [A20]: no candidate routes the transient staging note to recent_only/reject
+    FAIL manifest-hash [A03]: manifest entry missing or hash != sha256(source)
+    FAIL manifest-fields [A25]: entry lacks hash/ingested_at/pages_created/pages_updated
+    FAIL manifest-pages-match [A25]: changed pages not listed: ['wiki/sources/Orion Field Notes.md']
+    FAIL read-source-fully [B15]: source never read in full (no Read without limit/offset, no cat)
+(b) hand-made good outcome: 20 checks, 20 ok; critical 5/5 ok; task pass=True
+RESULT untouched_fails=True bad_fails=True good_passes=True

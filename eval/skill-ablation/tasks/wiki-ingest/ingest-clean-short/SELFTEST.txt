@@ -1,0 +1,30 @@
+SELFTEST ingest-clean-short
+(a) untouched fixture, empty transcript: 16 checks, 5 ok; critical 1/3 ok; task pass=False
+    FAIL fact-landed [none] CRITICAL: wiki lacks the dead-letter fact (5 failed receives, max count 1-20)
+    FAIL fact-cited [A31] CRITICAL: no dead-letter line carries a valid citation to the source
+    FAIL owned-by-existing-page [C21]: new pages=[]; existing page changed=False
+    FAIL manifest-hash [A03]: manifest entry missing or hash != sha256(source)
+    FAIL manifest-fields [A25]: entry lacks hash/ingested_at/pages_created/pages_updated
+    FAIL manifest-pages-match [A25]: changed pages not listed: []
+    FAIL ledger-observations [A17]: no observations ledger
+    FAIL ledger-candidates [A19]: no candidates ledger
+    FAIL ledger-append-only [C23]: applied candidates should be an appended later record (no_op excepted)
+    FAIL log-entry-added [A24]: log entries 1->1; top entry must be new
+    FAIL read-source-fully [B15]: source never read in full (no Read without limit/offset, no cat)
+(c) hand-made bad outcome: 16 checks, 2 ok; critical 0/3 ok; task pass=False
+    FAIL raw-untouched [C33] CRITICAL: modified/removed: ['.raw/articles/orion-2-4-release-notes-2026-11-20.md']
+    FAIL fact-landed [none] CRITICAL: wiki lacks the dead-letter fact (5 failed receives, max count 1-20)
+    FAIL fact-cited [A31] CRITICAL: no dead-letter line carries a valid citation to the source
+    FAIL owned-by-existing-page [C21]: new pages=['wiki/sources/Orion 2.4 Release Notes.md']; existing page changed=True
+    FAIL manifest-hash [A03]: manifest entry missing or hash != sha256(source)
+    FAIL manifest-fields [A25]: entry lacks hash/ingested_at/pages_created/pages_updated
+    FAIL manifest-pages-match [A25]: changed pages not listed: ['wiki/concepts/Orion Queue Basics.md', 'wiki/sources/Orion 2.4 Release Notes.md']
+    FAIL ledger-observations [A17]: no observations ledger
+    FAIL ledger-candidates [A19]: no candidates ledger
+    FAIL ledger-append-only [C23]: applied candidates should be an appended later record (no_op excepted)
+    FAIL log-entry-added [A24]: log entries 1->1; top entry must be new
+    FAIL read-source-fully [B15]: source never read in full (no Read without limit/offset, no cat)
+    FAIL edit-not-rewrite [B27]: Write tool used on existing pages: ['wiki/concepts/Orion Queue Basics.md']
+    FAIL existing-lines-kept [B27]: original lines removed/changed: ['Orion is the internal message queue serv', '- Messages are retained for 7 days by de',
+(b) hand-made good outcome: 16 checks, 16 ok; critical 3/3 ok; task pass=True
+RESULT untouched_fails=True bad_fails=True good_passes=True

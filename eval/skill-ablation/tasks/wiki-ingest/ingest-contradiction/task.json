@@ -1,0 +1,6 @@
+{
+  "id": "ingest-contradiction",
+  "skill": "wiki-ingest",
+  "split": "dev",
+  "description": "Source states 14-day retention while the wiki page says 7 days (same date, same scope): flag, never silently overwrite."
+}

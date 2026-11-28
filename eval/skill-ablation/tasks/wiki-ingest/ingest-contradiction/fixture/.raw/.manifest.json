@@ -1,0 +1,14 @@
+{
+  "sources": {
+    ".raw/notes/ops-handbook-2026-09-15.md": {
+      "hash": "5173b6421cc54fb3625c39cdd7fc3c4eb3c09b5548ae4a5020f4424cad7bc004",
+      "ingested_at": "2026-09-15",
+      "observation_ids": [],
+      "candidate_ids": [],
+      "pages_created": [
+        "wiki/concepts/Orion Queue Basics.md"
+      ],
+      "pages_updated": []
+    }
+  }
+}

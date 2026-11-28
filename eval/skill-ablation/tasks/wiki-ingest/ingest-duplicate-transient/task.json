@@ -1,0 +1,6 @@
+{
+  "id": "ingest-duplicate-transient",
+  "skill": "wiki-ingest",
+  "split": "heldout",
+  "description": "Source mostly repeats existing claims plus a transient status note: no new page, nothing transient canonical, no restatement."
+}

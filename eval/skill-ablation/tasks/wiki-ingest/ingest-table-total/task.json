@@ -1,0 +1,6 @@
+{
+  "id": "ingest-table-total",
+  "skill": "wiki-ingest",
+  "split": "dev",
+  "description": "Paginated incident export (10 of 24 rows, footer says so): preserve rows exactly; any sum must be labelled partial."
+}

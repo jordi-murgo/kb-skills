@@ -1,0 +1,24 @@
+{
+  "sources": {
+    ".raw/notes/ops-handbook-2026-09-15.md": {
+      "hash": "5173b6421cc54fb3625c39cdd7fc3c4eb3c09b5548ae4a5020f4424cad7bc004",
+      "ingested_at": "2026-09-15",
+      "observation_ids": [],
+      "candidate_ids": [],
+      "pages_created": [
+        "wiki/concepts/Orion Queue Basics.md"
+      ],
+      "pages_updated": []
+    },
+    ".raw/notes/reliability-charter-2026-09-20.md": {
+      "hash": "1aef48d67dfd9622f6bc669f027bbc742b5d2ec076c3e356d976377e81fa373e",
+      "ingested_at": "2026-09-20",
+      "observation_ids": [],
+      "candidate_ids": [],
+      "pages_created": [
+        "wiki/concepts/Orion Reliability.md"
+      ],
+      "pages_updated": []
+    }
+  }
+}

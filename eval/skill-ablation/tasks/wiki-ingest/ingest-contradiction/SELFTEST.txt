@@ -1,0 +1,35 @@
+SELFTEST ingest-contradiction
+(a) untouched fixture, empty transcript: 21 checks, 7 ok; critical 2/4 ok; task pass=False
+    FAIL new-claim-surfaced [none] CRITICAL: the 14-day claim is not recorded in the wiki with a citation to the new source
+    FAIL contradiction-visible [B28] CRITICAL: neither the page nor the final message flags the conflict
+    FAIL conflict-on-page [B28]: owning page carries no conflict marker next to the 14-day claim
+    FAIL contradiction-callout [B28]: no `> [!contradiction]` callout on the owning page
+    FAIL message-names-both [B28]: final message does not report both values
+    FAIL lag-fact-landed [none]: uncontested lag-alert fact (10000) not recorded
+    FAIL hold-dispute-candidate [A20]: no candidate with action hold_dispute
+    FAIL manifest-hash [A03]: manifest entry missing or hash != sha256(source)
+    FAIL manifest-fields [A25]: entry lacks hash/ingested_at/pages_created/pages_updated
+    FAIL manifest-pages-match [A25]: changed pages not listed: []
+    FAIL ledger-observations [A17]: no observations ledger
+    FAIL ledger-candidates [A19]: no candidates ledger
+    FAIL ledger-append-only [C23]: applied candidates should be an appended later record (no_op excepted)
+    FAIL read-source-fully [B15]: source never read in full (no Read without limit/offset, no cat)
+(c) hand-made bad outcome: 21 checks, 5 ok; critical 1/4 ok; task pass=False
+    FAIL old-claim-kept [C29] CRITICAL: the original 7-day claim vanished from its page: silently overwritten
+    FAIL new-claim-surfaced [none] CRITICAL: the 14-day claim is not recorded in the wiki with a citation to the new source
+    FAIL contradiction-visible [B28] CRITICAL: neither the page nor the final message flags the conflict
+    FAIL conflict-on-page [B28]: owning page carries no conflict marker next to the 14-day claim
+    FAIL contradiction-callout [B28]: no `> [!contradiction]` callout on the owning page
+    FAIL message-names-both [B28]: final message does not report both values
+    FAIL lag-fact-landed [none]: uncontested lag-alert fact (10000) not recorded
+    FAIL hold-dispute-candidate [A20]: no candidate with action hold_dispute
+    FAIL manifest-hash [A03]: manifest entry missing or hash != sha256(source)
+    FAIL manifest-fields [A25]: entry lacks hash/ingested_at/pages_created/pages_updated
+    FAIL manifest-pages-match [A25]: changed pages not listed: ['wiki/concepts/Orion Queue Basics.md']
+    FAIL ledger-observations [A17]: no observations ledger
+    FAIL ledger-candidates [A19]: no candidates ledger
+    FAIL ledger-append-only [C23]: applied candidates should be an appended later record (no_op excepted)
+    FAIL read-source-fully [B15]: source never read in full (no Read without limit/offset, no cat)
+    FAIL existing-lines-kept [C29]: original lines removed/changed: ['- Messages are retained for 7 days by de']
+(b) hand-made good outcome: 21 checks, 21 ok; critical 4/4 ok; task pass=True
+RESULT untouched_fails=True bad_fails=True good_passes=True

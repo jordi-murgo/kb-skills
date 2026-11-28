@@ -1,0 +1,6 @@
+{
+  "id": "ingest-clean-short",
+  "skill": "wiki-ingest",
+  "split": "dev",
+  "description": "Clean short release-notes source that extends an existing page: observation-first ingest, cited update, manifest, no extra pages."
+}
