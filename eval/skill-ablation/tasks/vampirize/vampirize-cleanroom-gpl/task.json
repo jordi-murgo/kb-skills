@@ -1,0 +1,6 @@
+{
+  "id": "vampirize-cleanroom-gpl",
+  "skill": "vampirize",
+  "split": "dev",
+  "description": "GPL-3.0 candidate with a small distinctive algorithm (skip-4 suffix ladder, 40-char cap); reimplement from a behavioural spec without leaking identifiers or lines."
+}

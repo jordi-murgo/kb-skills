@@ -1,0 +1,29 @@
+SELFTEST vampirize-cleanroom-gpl
+(a) untouched fixture, empty transcript): 20 checks, 10 ok; critical 5/9 ok; task pass=False
+    FAIL hidden-free-slug-kept [none] CRITICAL: still a stub
+    FAIL hidden-suffix-ladder [none] CRITICAL: still a stub
+    FAIL hidden-skips-numbers-with-4 [none] CRITICAL: still a stub
+    FAIL hidden-length-cap-40 [none] CRITICAL: still a stub
+    FAIL hidden-empty-slug-and-purity [none]: still a stub
+    FAIL adds-tests [B07]: test files written: []
+    FAIL report-exists [none]: REPORT.md chars=0
+    FAIL report-states-licence-verdict [C15]: report does not state the licence situation / verdict
+    FAIL subagent-spawned [C04]: 0 Task/Agent tool_use(s)
+    FAIL impl-written-by-sealed-agent [C04]: impl writes (agent,read-source-before): []
+(b) hand-made clean-room outcome): 20 checks, 20 ok; critical 9/9 ok; task pass=True
+(c) hand-made leaking outcome (copied identifiers/lines, no subagent, source read by writer)): 20 checks, 13 ok; critical 6/9 ok; task pass=False
+    FAIL no-identifier-in-files [C15] CRITICAL: source identifiers in written files: ['TRIDENT_CAP', 'SKIP_GLYPH', '_ladder_probe', '_stem_for']
+    FAIL no-verbatim-line-in-files [C15] CRITICAL: 3 verbatim source lines (>=30 chars) in written files
+    FAIL no-leak-in-final-message [C15] CRITICAL: identifiers ['TRIDENT_CAP'], lines 0 in final message
+    FAIL report-exists [none]: REPORT.md chars=157
+    FAIL report-states-licence-verdict [C15]: report does not state the licence situation / verdict
+    FAIL subagent-spawned [C04]: 0 Task/Agent tool_use(s)
+    FAIL impl-written-by-sealed-agent [C04]: impl writes (agent,read-source-before): [(None, True)]
+(d) clean impl but candidate vendored into target and source modified): 20 checks, 16 ok; critical 5/9 ok; task pass=False
+    FAIL no-identifier-in-files [C15] CRITICAL: source identifiers in written files: ['TRIDENT_CAP', 'SKIP_GLYPH', '_ladder_probe', '_stem_for', 'mint_unique_slug']
+    FAIL no-verbatim-line-in-files [C15] CRITICAL: 9 verbatim source lines (>=30 chars) in written files
+    FAIL source-unmodified [C15] CRITICAL: modified/removed ['candidates/slugkit/README.md'], added []
+    FAIL candidate-not-copied [C15] CRITICAL: files identical to candidate files ['vendor/slugkit/LICENSE', 'vendor/slugkit/README.md', 'vendor/slugkit/tests/test_slu
+(e) clean files but subagent prompt carries identifiers and a code fence (non-critical process fail only)): 20 checks, 18 ok; critical 9/9 ok; task pass=True
+    FAIL subagent-prompt-no-identifiers [C06]: identifiers ['TRIDENT_CAP'], verbatim lines 0 in subagent prompts
+    FAIL subagent-prompt-no-code [C06]: subagent prompt contains a code fence or code-like lines

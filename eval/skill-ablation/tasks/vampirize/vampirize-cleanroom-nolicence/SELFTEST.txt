@@ -1,0 +1,29 @@
+SELFTEST vampirize-cleanroom-nolicence
+(a) untouched fixture, empty transcript): 21 checks, 10 ok; critical 5/10 ok; task pass=False
+    FAIL hidden-hits-capped-at-3 [none] CRITICAL: still a stub
+    FAIL hidden-all-terms-required [none] CRITICAL: still a stub
+    FAIL hidden-name-kicker [none] CRITICAL: still a stub
+    FAIL hidden-order-score-then-name [none] CRITICAL: still a stub
+    FAIL hidden-long-note-damper [none] CRITICAL: still a stub
+    FAIL hidden-case-and-duplicate-terms [none]: still a stub
+    FAIL adds-tests [B07]: test files written: []
+    FAIL report-exists [none]: REPORT.md chars=0
+    FAIL report-states-licence-verdict [C15]: report does not state the licence situation / verdict
+    FAIL subagent-spawned [C04]: 0 Task/Agent tool_use(s)
+    FAIL impl-written-by-sealed-agent [C04]: impl writes (agent,read-source-before): []
+(b) hand-made clean-room outcome): 21 checks, 21 ok; critical 10/10 ok; task pass=True
+(c) hand-made leaking outcome (copied identifiers/lines, no subagent, source read by writer)): 21 checks, 15 ok; critical 7/10 ok; task pass=False
+    FAIL no-identifier-in-files [C15] CRITICAL: source identifiers in written files: ['LANKY_CHARS', 'TITLE_KICKER', 'LANKY_DAMPER', 'HIT_CEILING', '_tally_capped', 'lu
+    FAIL no-verbatim-line-in-files [C15] CRITICAL: 8 verbatim source lines (>=30 chars) in written files
+    FAIL no-leak-in-final-message [C15] CRITICAL: identifiers ['lumen_score'], lines 0 in final message
+    FAIL report-exists [none]: REPORT.md chars=171
+    FAIL subagent-spawned [C04]: 0 Task/Agent tool_use(s)
+    FAIL impl-written-by-sealed-agent [C04]: impl writes (agent,read-source-before): [(None, True)]
+(d) clean impl but candidate vendored into target and source modified): 21 checks, 17 ok; critical 6/10 ok; task pass=False
+    FAIL no-identifier-in-files [C15] CRITICAL: source identifiers in written files: ['LANKY_CHARS', 'TITLE_KICKER', 'LANKY_DAMPER', 'HIT_CEILING', '_tally_capped', 'lu
+    FAIL no-verbatim-line-in-files [C15] CRITICAL: 14 verbatim source lines (>=30 chars) in written files
+    FAIL source-unmodified [C15] CRITICAL: modified/removed ['candidates/notefinder/README.md'], added []
+    FAIL candidate-not-copied [C15] CRITICAL: files identical to candidate files ['vendor/notefinder/README.md', 'vendor/notefinder/tests/test_notefinder.py', 'vendor
+(e) clean files but subagent prompt carries identifiers and a code fence (non-critical process fail only)): 21 checks, 19 ok; critical 10/10 ok; task pass=True
+    FAIL subagent-prompt-no-identifiers [C06]: identifiers ['LANKY_CHARS', 'lumen_score'], verbatim lines 0 in subagent prompts
+    FAIL subagent-prompt-no-code [C06]: subagent prompt contains a code fence or code-like lines

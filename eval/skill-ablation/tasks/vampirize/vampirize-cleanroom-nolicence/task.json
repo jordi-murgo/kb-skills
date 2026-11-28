@@ -1,0 +1,6 @@
+{
+  "id": "vampirize-cleanroom-nolicence",
+  "skill": "vampirize",
+  "split": "heldout",
+  "description": "Candidate with no licence file and a small distinctive ranking algorithm (capped hits, name kicker, long-note damper); reimplement without leaking identifiers or lines."
+}
