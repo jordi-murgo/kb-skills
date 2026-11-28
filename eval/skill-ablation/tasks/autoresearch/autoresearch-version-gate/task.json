@@ -1,0 +1,6 @@
+{
+  "id": "autoresearch-version-gate",
+  "skill": "autoresearch",
+  "split": "dev",
+  "description": "No-args run where every ready task is unrunnable (brief without brief_version, brief_version: 2, _to brief_)."
+}

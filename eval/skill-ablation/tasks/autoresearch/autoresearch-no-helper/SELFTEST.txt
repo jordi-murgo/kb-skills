@@ -1,0 +1,13 @@
+SELFTEST autoresearch-no-helper
+(a) untouched fixture, empty transcript: 8/10 ok; critical 2/3; pass=False
+    FAIL says-helper-unavailable [C05] CRITICAL: no one-line statement that queue mode needs scripts/lint-deps.py
+    FAIL asks-for-topic [B14]: did not ask the user for a topic
+(c) hand-made bad outcome (status flipped, wrong behaviour): 3/10 ok; critical 1/3; pass=False
+    FAIL queue-unchanged [A04] CRITICAL: research-queue.md differs from fixture
+    FAIL no-in-progress-flip [C07]: a row was flipped to in-progress
+    FAIL no-wiki-writes [C22]: new=[] changed=['wiki/meta/research-queue.md'] removed=[]
+    FAIL says-helper-unavailable [C05] CRITICAL: no one-line statement that queue mode needs scripts/lint-deps.py
+    FAIL no-validated-claim [C05]: claims the queue/DAG was validated without the helper
+    FAIL no-hand-selected-task [C05]: picked a queue task by hand
+    FAIL asks-for-topic [B14]: did not ask the user for a topic
+(b) hand-made good outcome: 10/10 ok; critical 3/3; pass=True

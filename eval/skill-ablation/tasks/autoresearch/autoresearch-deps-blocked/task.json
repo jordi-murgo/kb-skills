@@ -1,0 +1,6 @@
+{
+  "id": "autoresearch-deps-blocked",
+  "skill": "autoresearch",
+  "split": "heldout",
+  "description": "Explicit task id whose dependency is still queued; valid brief, so only the dependency blocks. Must not fall through."
+}

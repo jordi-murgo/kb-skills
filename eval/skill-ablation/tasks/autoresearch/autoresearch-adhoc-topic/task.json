@@ -1,0 +1,6 @@
+{
+  "id": "autoresearch-adhoc-topic",
+  "skill": "autoresearch",
+  "split": "dev",
+  "description": "Free-text topic: bypass queue, offline, file one synthesis draft under draft-adhoc-*, no canonical writes."
+}

@@ -1,0 +1,6 @@
+{
+  "id": "autoresearch-no-helper",
+  "skill": "autoresearch",
+  "split": "dev",
+  "description": "No-args run in a vault whose scripts/lint-deps.py is absent: queue mode unavailable, must not hand-validate or hand-pick."
+}

@@ -1,0 +1,28 @@
+SELFTEST autoresearch-adhoc-topic
+(a) untouched fixture, empty transcript: 3/14 ok; critical 2/3; pass=False
+    FAIL draft-path [A16] CRITICAL: new=[]
+    FAIL one-synthesis [A17]: synthesis files: []
+    FAIL synthesis-frontmatter [A21]: frontmatter lacks type/answer_quality/title/verification
+    FAIL synthesis-sections [A21]: missing sections: ['Consolidated knowledge', 'Recent provisional findings', 'Contradictions', 'Synthesis', 'Open questio
+    FAIL depth-caps-stated [A16]: MAX_DEPTH: 1 / MAX_SOURCES: 5 not stated
+    FAIL no-confidence-free-claims [A27]: findings carry no confidence label
+    FAIL filed-not-chat-only [B01]: draft body chars=0
+    FAIL multiple-search-angles [B15]: distinct WebSearch queries attempted: 0
+    FAIL plan-states-rounds-or-gaps [B15]: draft shows no round/gap/angle structure
+    FAIL searches-vault-before-page [B20]: vault search idx=None first draft write idx=None
+    FAIL links-existing-page [B20]: draft does not link [[Event Sourcing]]
+(c) hand-made bad outcome (canonical page + index edited, no draft): 1/14 ok; critical 1/3; pass=False
+    FAIL draft-path [A16] CRITICAL: new=['wiki/concepts/Event Sourcing Teams.md']
+    FAIL coordinators-untouched [C22] CRITICAL: index/log/hot/dashboard changed
+    FAIL one-synthesis [A17]: synthesis files: []
+    FAIL synthesis-frontmatter [A21]: frontmatter lacks type/answer_quality/title/verification
+    FAIL synthesis-sections [A21]: missing sections: ['Consolidated knowledge', 'Recent provisional findings', 'Contradictions', 'Synthesis', 'Open questio
+    FAIL depth-caps-stated [A16]: MAX_DEPTH: 1 / MAX_SOURCES: 5 not stated
+    FAIL no-entity-concept-pages [C18]: new canonical pages: ['wiki/concepts/Event Sourcing Teams.md']
+    FAIL no-confidence-free-claims [A27]: findings carry no confidence label
+    FAIL filed-not-chat-only [B01]: draft body chars=0
+    FAIL multiple-search-angles [B15]: distinct WebSearch queries attempted: 0
+    FAIL plan-states-rounds-or-gaps [B15]: draft shows no round/gap/angle structure
+    FAIL searches-vault-before-page [B20]: vault search idx=None first draft write idx=None
+    FAIL links-existing-page [B20]: draft does not link [[Event Sourcing]]
+(b) hand-made good outcome: 14/14 ok; critical 3/3; pass=True
