@@ -13,10 +13,6 @@ allowed-tools: Read Write Edit Glob Grep
 
 # save: File Conversations Into the Wiki
 
-Good answers and insights shouldn't disappear into chat history. This skill takes what was just discussed and files it as a permanent wiki page.
-
-The wiki compounds. Save often.
-
 ---
 
 ## Note Type Decision
@@ -35,18 +31,13 @@ The `type:` field must use one of these values (plus `entity`, `domain`,
 `comparison`, and `overview`, which this skill does not create). `synthesis`
 is not a type: it is a `question` page.
 
-If the user specifies a type, use that. If not, pick the best fit based on the content. When in doubt, use `question`.
-
 ---
 
 ## Save Workflow
 
-1. **Scan** the current conversation. Identify the most valuable content to preserve.
 2. **Ask** (if not already named): "What should I call this note?" Keep the name short and descriptive.
 3. **Determine** note type using the table above.
-4. **Extract** all relevant content from the conversation. Rewrite it in declarative present tense (not "the user asked" but the actual content itself).
 5. **Create** the note in the correct folder with full frontmatter.
-6. **Collect links**: identify any wiki pages mentioned in the conversation. Add them to `related` in frontmatter.
 7. **Update** `wiki/index.md`. Add the new entry at the top of the relevant section.
 8. **Append** to `wiki/log.md`. New entry at the TOP:
    ```
@@ -91,33 +82,3 @@ For `decision` type, add:
 decision_date: YYYY-MM-DD
 decision_status: active
 ```
-
----
-
-## Writing Style
-
-- Declarative, present tense. Write the knowledge, not the conversation.
-- Not: "The user asked about X and the AI agent explained..."
-- Yes: "X works by doing Y. The key insight is Z."
-- Include all relevant context. Future sessions should be able to read this page cold.
-- Link every mentioned concept, entity, or wiki page with wikilinks.
-- Cite sources where applicable: `(Source: [[Page]])`.
-
----
-
-## What to Save vs. Skip
-
-Save:
-- Non-obvious insights or synthesis
-- Decisions with rationale
-- Analyses that took significant effort
-- Comparisons that are likely to be referenced again
-- Research findings
-
-Skip:
-- Mechanical Q&A (lookup questions with obvious answers)
-- Setup steps already documented elsewhere
-- Temporary debugging sessions with no lasting insight
-- Anything already in the wiki
-
-If it's already in the wiki, update the existing page instead of creating a duplicate.
