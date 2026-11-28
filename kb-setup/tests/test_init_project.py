@@ -1,0 +1,338 @@
+"""Tests for kb-setup/scripts/init-project.py (driven through its CLI)."""
+
+import hashlib
+import importlib.util
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+KB_SETUP = Path(__file__).resolve().parents[1]
+REPO = KB_SETUP.parent
+SCRIPT = KB_SETUP / "scripts" / "init-project.py"
+BEGIN = "<!-- kb-skills:wiki-maintenance:start -->"
+END = "<!-- kb-skills:wiki-maintenance:end -->"
+
+ANSWERS = {
+    "project": {"name": "acme", "keywords": ["acme", "billing platform"]},
+    "jira": {"enabled": True, "base_url": "https://acme.atlassian.net", "project_key": "ACME"},
+    "m365": {"enabled": False},
+    "wiki_publish": {"enabled": True, "target": "gitlab",
+                     "repo": "git@gitlab.com:acme/kb.wiki.git"},
+    "embeddings": True,
+    "code_search": {"source_dirs": ["projects"]},
+    "repos": {"svc": "git@github.com:acme/svc.git"},
+}
+
+
+def run(*args, cwd=None):
+    return subprocess.run([sys.executable, str(SCRIPT), *map(str, args)],
+                          cwd=cwd, capture_output=True, text=True)
+
+
+def snapshot(root: Path):
+    out = {}
+    for p in sorted(root.rglob("*")):
+        if ".git" in p.relative_to(root).parts[:1]:
+            continue
+        rel = str(p.relative_to(root))
+        if p.is_symlink():
+            out[rel] = "link:" + str(p.readlink())
+        elif p.is_file():
+            out[rel] = hashlib.sha256(p.read_bytes()).hexdigest()
+        else:
+            out[rel] = "dir"
+    return out
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self._td = tempfile.TemporaryDirectory()
+        self.addCleanup(self._td.cleanup)
+        self.root = Path(self._td.name) / "proj"
+        self.root.mkdir()
+        subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
+        for name in ("alpha", "beta"):
+            d = self.root / ".agents" / "skills" / name
+            d.mkdir(parents=True)
+            (d / "SKILL.md").write_text(f"---\nname: {name}\n---\n")
+        self.answers = Path(self._td.name) / "answers.json"
+        self.write_answers(ANSWERS)
+
+    def write_answers(self, data):
+        self.answers.write_text(json.dumps(data))
+
+    def init(self, *extra):
+        return run("init", "--answers", self.answers, "--root", self.root, *extra)
+
+
+class InitTests(Base):
+    def test_dry_run_writes_nothing(self):
+        before = snapshot(self.root)
+        r = self.init("--dry-run")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(snapshot(self.root), before)
+        self.assertIn("created", r.stdout)
+
+    def test_init_creates_everything(self):
+        r = self.init()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        for n in ("alpha", "beta"):
+            link = self.root / ".claude" / "skills" / n
+            self.assertTrue(link.is_symlink())
+            self.assertEqual(str(link.readlink()), f"../../.agents/skills/{n}")
+            self.assertTrue((link / "SKILL.md").is_file())
+        gi = (self.root / ".gitignore").read_text().splitlines()
+        self.assertIn(".claude/*", gi)
+        self.assertIn("!.claude/skills/", gi)
+        self.assertNotIn(".cache/", gi)
+        self.assertNotIn(".raw/", gi)
+        self.assertEqual((self.root / ".cache/.gitignore").read_text().splitlines()[-2:],
+                         ["*", "!.gitignore"])
+        self.assertTrue((self.root / ".env.example").is_file())
+        self.assertEqual((self.root / "AGENTS.md").read_text().count(BEGIN), 1)
+        cfg = (self.root / "kb-config.yaml").read_text()
+        self.assertNotIn("{{", cfg)
+        self.assertIn("jira:", cfg)
+        self.assertNotIn("m365:", cfg)  # disabled sections are omitted
+        self.assertFalse((self.root / "wiki").exists())
+        self.assertFalse((self.root / ".raw").exists())
+
+    def test_second_run_is_unchanged(self):
+        self.init()
+        before = snapshot(self.root)
+        r = self.init()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(snapshot(self.root), before)
+        statuses = [l.split("]")[0].lstrip("[") for l in r.stdout.splitlines() if l.startswith("[")]
+        self.assertTrue(statuses)
+        self.assertTrue(set(statuses) <= {"unchanged", "skipped"}, r.stdout)
+        self.assertNotIn("[created]", r.stdout)
+        self.assertNotIn("[updated]", r.stdout)
+
+    def test_existing_config_untouched(self):
+        (self.root / "kb-config.yaml").write_text("project:\n  name: mine\n")
+        r = self.init()
+        self.assertEqual((self.root / "kb-config.yaml").read_text(), "project:\n  name: mine\n")
+        self.assertIn("[skipped] kb-config", r.stdout)
+
+    def test_agents_block_inserted_once_and_content_preserved(self):
+        (self.root / "AGENTS.md").write_text("# Mine\n\nKeep this rule.\n")
+        self.init()
+        self.init()
+        text = (self.root / "AGENTS.md").read_text()
+        self.assertTrue(text.startswith("# Mine\n\nKeep this rule.\n"))
+        self.assertEqual(text.count(BEGIN), 1)
+        self.assertEqual(text.count(END), 1)
+
+    def test_agents_block_replaced_only_inside_markers(self):
+        (self.root / "AGENTS.md").write_text(
+            f"top\n\n{BEGIN}\nstale\n{END}\n\nbottom\n")
+        self.init()
+        text = (self.root / "AGENTS.md").read_text()
+        self.assertNotIn("stale", text)
+        self.assertTrue(text.startswith("top\n\n"))
+        self.assertTrue(text.endswith("\n\nbottom\n"))
+        self.assertEqual(text.count(BEGIN), 1)
+
+    def test_malformed_markers_stop(self):
+        original = f"x\n{BEGIN}\nhalf\n"
+        (self.root / "AGENTS.md").write_text(original)
+        r = self.init()
+        self.assertEqual(r.returncode, 1)
+        self.assertEqual((self.root / "AGENTS.md").read_text(), original)
+
+    def test_legacy_ignore_rules_are_rewritten(self):
+        (self.root / ".gitignore").write_text("node_modules/\n.claude/\n.cache/\n")
+        self.init()
+        gi = (self.root / ".gitignore").read_text().splitlines()
+        self.assertNotIn(".cache/", gi)
+        self.assertNotIn(".claude/", gi)
+        self.assertIn("node_modules/", gi)
+        self.assertIn(".cache/*", gi)
+        self.assertIn("!.cache/.gitignore", gi)
+
+    def test_broken_existing_link_is_repaired(self):
+        link = self.root / ".claude" / "skills" / "alpha"
+        link.parent.mkdir(parents=True)
+        link.symlink_to("alpha")  # self-pointing trap
+        r = self.init()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue((link / "SKILL.md").is_file())
+
+
+class RefusalTests(Base):
+    def assert_refused(self, data, needle=None):
+        self.write_answers(data)
+        before = snapshot(self.root)
+        r = self.init()
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertEqual(snapshot(self.root), before)
+        if needle:
+            self.assertIn(needle, r.stderr)
+
+    def with_(self, **over):
+        d = json.loads(json.dumps(ANSWERS))
+        d.update(over)
+        return d
+
+    def test_credential_keys_refused(self):
+        d = self.with_()
+        d["jira"]["api_token"] = "x"
+        self.assert_refused(d, "credential")
+
+    def test_credential_values_refused(self):
+        d = self.with_()
+        d["wiki_publish"]["repo"] = "https://user:hunter2@gitlab.com/acme/kb.wiki.git"
+        self.assert_refused(d, "credential")
+        d = self.with_()
+        d["project"]["keywords"] = ["ghp_" + "a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8"]
+        self.assert_refused(d, "credential")
+
+    def test_path_traversal_refused(self):
+        for bad in ("/etc", "~/x", "../up", "a/../../b"):
+            d = self.with_(code_search={"source_dirs": [bad]})
+            self.assert_refused(d, "relative")
+
+    def test_unknown_key_refused(self):
+        self.assert_refused(self.with_(bogus={}), "unknown")
+
+    def test_missing_required_refused(self):
+        d = self.with_()
+        del d["jira"]["project_key"]
+        self.assert_refused(d, "project_key")
+
+    def test_upstream_repo_refused(self):
+        up = Path(self._td.name) / "upstream"
+        for n in ("one", "two", "three"):
+            (up / n).mkdir(parents=True)
+            (up / n / "SKILL.md").write_text("x")
+        subprocess.run(["git", "init", "-q"], cwd=up, check=True)
+        r = run("init", "--answers", self.answers, "--root", up)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("upstream", r.stderr)
+        self.assertFalse((up / "kb-config.yaml").exists())
+
+    def test_upstream_repo_with_wiki_skill_dir_refused(self):
+        # the real upstream repo has a wiki/ directory: it is the `wiki` SKILL, not a vault
+        up = Path(self._td.name) / "upstream-wiki"
+        for n in ("one", "two", "wiki"):
+            (up / n).mkdir(parents=True)
+            (up / n / "SKILL.md").write_text("x")
+        subprocess.run(["git", "init", "-q"], cwd=up, check=True)
+        r = run("init", "--answers", self.answers, "--root", up)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("upstream", r.stderr)
+        self.assertFalse((up / "kb-config.yaml").exists())
+
+    def test_real_vault_with_wiki_dir_is_accepted(self):
+        proj = Path(self._td.name) / "vault"
+        (proj / "wiki").mkdir(parents=True)
+        (proj / "wiki" / "index.md").write_text("# index\n")
+        for n in ("one", "two"):
+            (proj / ".agents" / "skills" / n).mkdir(parents=True)
+            (proj / ".agents" / "skills" / n / "SKILL.md").write_text("x")
+        subprocess.run(["git", "init", "-q"], cwd=proj, check=True)
+        r = run("init", "--answers", self.answers, "--root", proj, "--dry-run")
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_no_git_root_refused(self):
+        bare = Path(self._td.name) / "nogit"
+        bare.mkdir()
+        r = run("init", "--answers", self.answers, "--root", bare)
+        self.assertEqual(r.returncode, 2)
+
+    def test_root_resolves_from_cwd(self):
+        sub = self.root / "deep" / "er"
+        sub.mkdir(parents=True)
+        r = run("init", "--answers", self.answers, "--dry-run", cwd=sub)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn(str(self.root.resolve()), r.stdout)
+
+
+class QuestionsTests(unittest.TestCase):
+    def test_questions_template_is_valid_json_and_round_trips(self):
+        r = run("questions")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        data = json.loads(r.stdout)
+        for key in ("project", "jira", "m365", "wiki_publish"):
+            self.assertIn(key, data)
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            ans = root.parent / (root.name + "-answers.json")
+            data["project"]["name"] = "demo"
+            ans.write_text(json.dumps(data))
+            self.addCleanup(ans.unlink)
+            r = run("init", "--answers", ans, "--root", root, "--dry-run")
+            self.assertEqual(r.returncode, 0, r.stderr)
+
+
+class VerifyTests(Base):
+    def test_good_tree_passes(self):
+        self.init()
+        r = run("verify", "--root", self.root)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_broken_symlink_fails(self):
+        self.init()
+        link = self.root / ".claude" / "skills" / "alpha"
+        link.unlink()
+        link.symlink_to("alpha")
+        r = run("verify", "--root", self.root)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("FAIL", r.stdout)
+
+    def test_unignored_settings_fails(self):
+        self.init()
+        (self.root / ".gitignore").write_text("")
+        r = run("verify", "--root", self.root)
+        self.assertEqual(r.returncode, 1)
+
+    def test_ignored_raw_fails(self):
+        self.init()
+        with open(self.root / ".gitignore", "a") as f:
+            f.write(".raw/\n")
+        self.assertEqual(run("verify", "--root", self.root).returncode, 1)
+
+    def test_missing_required_config_key_fails(self):
+        self.init()
+        (self.root / "kb-config.yaml").write_text("jira:\n  enabled: true\n")
+        self.assertEqual(run("verify", "--root", self.root).returncode, 1)
+
+
+class ConsumerTests(Base):
+    def test_generated_config_accepted_by_jira_loader(self):
+        try:
+            import yaml  # noqa: F401
+        except ImportError:
+            self.skipTest("PyYAML not installed")
+        path = REPO / "kb-jira-sync" / "scripts" / "import-jira.py"
+        self.init()
+        (self.root / "wiki").mkdir()  # the loader's root walk needs wiki/ + .git
+        cwd = os.getcwd()
+        os.chdir(self.root)
+        self.addCleanup(os.chdir, cwd)
+        spec = importlib.util.spec_from_file_location("import_jira", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        jira = mod.load_config(self.root, "jira")
+        self.assertEqual(jira["project_key"], "ACME")
+        self.assertEqual(jira["base_url"], "https://acme.atlassian.net")
+        emb = mod.load_config(self.root, "embeddings")
+        self.assertEqual(emb["source_dirs"], ["wiki"])
+
+
+class TemplateTests(unittest.TestCase):
+    def test_env_asset_matches_upstream_example_when_present(self):
+        upstream = REPO / ".env.example"
+        if upstream.exists():
+            self.assertEqual((KB_SETUP / "assets" / "env.example").read_text(),
+                             upstream.read_text())
+
+
+if __name__ == "__main__":
+    unittest.main()

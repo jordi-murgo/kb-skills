@@ -1,0 +1,124 @@
+# `kb-config.yaml` schema and validation
+
+The canonical top-level sections are:
+
+| Section | Consumer | Required when |
+|---|---|---|
+| `project` | M365 fetchers | Running Graph fetch; `name` is required |
+| `jira` | `kb-jira-sync` | Importing Jira |
+| `wiki_publish` | generic `kb-publish` deployer | Publishing with `deploy-wiki.py` |
+| `m365` | `kb-m365-fetch` | Fetching M365 data |
+| `embeddings` | `wiki-search` | Optional; defaults are local |
+| `code_search` | `code-search` | Optional; independent code index |
+| `decisions` | `wiki-vetting` | Optional; defaults are local |
+| `repos` | `wiki-git-ingest` | Watching repositories |
+
+Use this shape; omit optional sections rather than inventing alternative keys:
+
+```yaml
+project:
+  name: myproject
+  keywords: [myproject, add project terms]
+
+jira:
+  enabled: false
+  base_url: https://yourorg.atlassian.net
+  project_key: YOUR_PROJECT_KEY
+  output_dir: .raw/jira
+
+wiki_publish:
+  enabled: false
+  target: github # github or gitlab
+  repo: git@github.com:owner/project.wiki.git
+  branch: main
+  vpn_required: false
+  vpn_host: github.com
+  vpn_private_prefix: "10."
+
+m365:
+  enabled: false
+  modules:
+    emails: true
+    chats: true
+    teams_channels: true
+    attachments: true
+    chat_attachments: true
+    transcripts: false
+    sharepoint: false
+  sharepoint:
+    site_host: ""
+    site_path: ""
+    folder_path: ""
+    max_depth: 3
+  output:
+    dir: .raw/msoffice
+    attachments_dir: .raw/msoffice/attachments
+    chat_attachments_dir: .raw/msoffice/chat-attachments
+    transcripts_dir: .raw/msoffice/transcripts
+    sharepoint_dir: .raw/sharepoint
+  window:
+    hours: 24
+    top: 100
+    chat_limit: 50
+
+embeddings:
+  model: ${WIKI_SEM_MODEL:-bge-m3}
+  endpoint: ${WIKI_OLLAMA_URL:-http://127.0.0.1:11434}
+  db: .cache/wiki-search/index.db
+  source_dirs:
+    - wiki
+
+code_search:
+  source_dirs:
+    - projects
+
+decisions:
+  model: ${WIKI_VET_MODEL:-clef-flash:9b}
+  endpoint: ${WIKI_OLLAMA_URL:-http://127.0.0.1:11434}
+
+repos: {}
+```
+
+`embeddings.source_dirs` is a non-empty list of vault-relative directories.
+It defaults to `[wiki]`; add `.` only to explicitly index the vault root.
+Git-ignored Markdown is excluded and a missing configured directory makes
+`wiki-search build` fail.
+
+`code_search` indexes code and configuration, not Markdown by default. It
+accepts `source_dirs`, `extensions`, `model` and `endpoint`; model and endpoint
+inherit from `embeddings` when omitted. All of its data lives in
+`.cache/code-search/`. It respects each submodule's Git rules. Install the whole
+skill and run
+`python3 .agents/skills/code-search/scripts/code-search.py doctor --json`; if
+dependencies are missing, ask the user before installing them. Never download
+models or start services on its own.
+
+### Wiki publisher compatibility
+
+`wiki_publish` is the only publishing key. `deploy-wiki.py`, `deploy-gitlab-wiki.py`
+and `push.sh` all read it; `push.sh` dispatches on `target` (`github` → `deploy-wiki.py`,
+`gitlab` → `deploy-gitlab-wiki.py`). Vaults that still carry the older `gitlab_wiki`
+section are read through a fallback, so no key rename is required — but new
+configuration belongs under `wiki_publish`.
+
+### Formats and validation
+
+Resolution order: `kb-config.yaml` → `kb-config.yml` → `kb-config.json`; M365
+also has a separate legacy flat `m365-config.json` fallback. YAML needs PyYAML;
+the Python scripts print the installation command if it is absent.
+
+Adding a supported key means updating its reader, `kb-config.example.yaml`, and
+this schema. Do not copy obsolete flat M365 keys such as `m365.output_dir`:
+the Graph reader consumes the nested `m365.output.*` mapping shown above.
+
+```bash
+python3 -c "import yaml; print(yaml.safe_load(open('kb-config.yaml')).keys())"
+python3 .agents/skills/wiki-search/scripts/wiki-search.py status
+```
+
+| Message | Cause |
+|---|---|
+| `must be relative to the vault root` | Absolute path, `~`, or `..` in a path value |
+| `configured source directory not found` | A `source_dirs` entry does not exist |
+| `<section>.enabled is false` | Pipeline is off, not broken |
+| `is missing: <key>` | Required value for an enabled pipeline is absent |
