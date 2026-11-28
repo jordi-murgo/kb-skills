@@ -24,120 +24,11 @@ misses. See [Stage 0 — TWG Discovery](#stage-0--twg-discovery-optional) below.
 
 ## Stage 0 — TWG Discovery (optional)
 
-The `twg` CLI connects to Atlassian Cloud via OAuth and provides graph
-traversal, semantic search (Rovo), and context discovery that the flat REST API
-import cannot match.
+Optional discovery with the `twg` CLI after the import (linked issues, Confluence, Rovo search). `twg` is a discovery accelerator, not a dependency: if it is missing or unauthenticated, skip it and reconcile normally.
+Never pipe the `twg` installer into a shell; download it, read it, then run it with approval.
 
-**When to run it:** after the import, during the reconcile phase, when you
-need to find issues or pages related to the project that are not in the
-`.raw/jira/` output — cross-project links, Confluence docs, or semantically
-related work items.
-
-**Prerequisites:**
-
-- `twg` installed on `PATH` (see below — install it deliberately, not with a
-  piped shell).
-- Authenticated against the project's Atlassian site
-
-**Installing `twg`.** Do not pipe the installer into a shell. Download it, read
-it, then run it with approval:
-
-```bash
-tmp_dir="$(mktemp -d)"; script="$tmp_dir/install.sh"
-curl -fsSL https://teamwork-graph.atlassian.com/cli/install -o "$script"
-less "$script"          # read before running
-```
-
-It is an Atlassian domain, the binary download is checksum-verified, and the
-script **posts installation telemetry to `as.atlassian.com` keyed by a stable
-`sha256` of your machine UUID** (macOS `IOPlatformUUID`, Linux `/etc/machine-id`).
-Export `DO_NOT_TRACK=1` before running it to suppress that. Only after reading it
-and saying what it does, run `bash "$script"` and delete `$tmp_dir`.
-
-**Project-local credentials.** TWG supports `TWG_CONFIG_DIR` to store
-credentials inside the project directory (gitignored) instead of the
-global `~/.config/twg/`. This isolates per-project Atlassian sessions and
-enables multi-site/multi-tenant workflows.
-
-Setup (one-time, interactive — opens browser):
-
-```bash
-# Create the project-local TWG config directory
-mkdir -p .twg
-
-# Login against the project's Atlassian site
-TWG_CONFIG_DIR=.twg twg login --site <site-prefix>
-
-# Verify
-TWG_CONFIG_DIR=.twg twg doctor
-```
-
-Add `.twg/` to `.gitignore` and `TWG_CONFIG_DIR=.twg` to `.env.local` (both
-already gitignored). After that, all `twg` commands in this skill assume
-`TWG_CONFIG_DIR` is set in the environment — either via `.env.local` or
-exported in the shell.
-
-**No `kb-config.yaml` section needed.** TWG reads its own auth from
-`TWG_CONFIG_DIR` and resolves the site from the stored credentials.
-
-### Commands
-
-All commands assume `TWG_CONFIG_DIR=.twg` is set in the environment (via
-`.env.local` or shell export). If not, prefix each command with
-`TWG_CONFIG_DIR=.twg`.
-
-```bash
-# 1. Context graph of an issue — shows parent, children, sprints, links, assignee
-twg context get PROJ-3
-
-# 2. Semantic search across Jira (Rovo) — finds related issues by meaning, not text
-twg rovo search "access control" --app jira --limit 20
-
-# 3. Confluence search — finds wiki pages related to the project
-twg confluence search "project name" --limit 10
-
-# 4. JQL query via TWG (richer relationship data than the import script)
-twg jira workitem query --jql "project = PROJ AND updated >= -7d ORDER BY updated DESC"
-
-# 5. Work tree — rollup of a person's work across Jira, PRs, docs
-twg work-tree <account-id>
-```
-
-### What TWG adds over the import script
-
-| Capability | import-jira.py | twg |
-|---|---|---|
-| Issue fields + comments | ✅ | ✅ |
-| Parent/child relationships | flat field | ✅ graph traversal |
-| Cross-project issue links | ❌ | ✅ `context get` |
-| Semantic search (Rovo) | ❌ | ✅ `rovo search` |
-| Confluence pages | ❌ | ✅ `confluence search` |
-| Sprint membership | ❌ | ✅ `context get` |
-| Person work rollup | ❌ | ✅ `work-tree` |
-
-### How to use it in the reconcile phase
-
-1. Run the import (Stage 1) as usual.
-2. For each new or modified issue, run `twg context get <KEY>` to discover
-   relationships the flat import misses — cross-project links, sprint
-   membership, related Confluence pages.
-3. If the context graph surfaces issues outside the project key, note them
-   as cross-references in the wiki page (do not import them into `.raw/jira/`
-   — they belong to other projects).
-4. If Confluence has pages about the project, ingest them via `wiki-ingest`
-   as additional sources.
-
-### When TWG is not available
-
-If `twg` is not installed, not authenticated, or `.twg/auth.conf` is missing,
-the reconcile phase proceeds normally without it. TWG is a discovery
-accelerator, not a dependency. The import script and the wiki reconcile work
-standalone.
-
-```bash
-# Check if twg is available and project-local credentials exist
-command -v twg >/dev/null 2>&1 && [ -f .twg/auth.conf ] && echo "twg ready" || echo "twg not found or not authenticated — skipping discovery"
-```
+**Read [`references/twg-discovery.md`](references/twg-discovery.md) when you run Stage 0** (install steps incl. telemetry opt-out, project-local credentials, commands, capability table, reconcile usage).
+**Do NOT load it** when skipping discovery.
 
 ---
 
@@ -161,31 +52,6 @@ config is missing, or a required key is absent — it never guesses a project ke
 Never commit the API token. If the user pastes one into chat, use it for the run
 and do not write it to any file.
 
-### Two directories, two jobs
-
-| Path | Content | Git |
-|---|---|---|
-| `cache_dir` (default `.cache/jira`) | `<ISSUE-KEY>.json` — the API payload verbatim | **ignored** |
-| `output_dir` (default `.raw/jira`) | `<ISSUE-KEY>.md` — rendered, e.g. `PROJ-45.md` | **committed** |
-
-The markdown is the artefact. The cache exists so the renderer can change
-without re-fetching: Atlassian Cloud bills API calls against an hourly point
-quota, so re-syncing a whole project to fix a formatting bug is a real cost.
-
-```bash
-python3 .../import-jira.py --render-only   # rebuild every .md from cache, no API
-python3 .../import-jira.py --full          # ignore the cursor, resync everything
-python3 .../import-jira.py --debug         # list unhandled ADF node types
-```
-
-Deleting the cache is safe. The next run refills it.
-
-### Content-diff writes by default
-
-Each run fetches the project's issues via JQL pagination (`POST /rest/api/3/search/jql`),
-caches the verbatim JSON payload in `cache_dir`, and overwrites `<output_dir>/<KEY>.md`
-only when the rendered Markdown actually changed — keeping `git status` clean across
-no-op runs.
 
 ### Failures are not written
 
@@ -195,37 +61,14 @@ version returned an empty comment list on any error, so a 401 or a dropped
 connection rendered as "No comments", counted as a modification, and overwrote
 the good file. Treat a non-zero exit as "the vault is incomplete", not "noise".
 
-### What reaches git
-
-The renderer decides what leaves the machine. The JSON cache holds every custom
-field, `accountId` and avatar URL Jira returns; the markdown carries only the
-deterministic header table below plus rendered description, labels, subtasks,
-issue links and comments. Assignee and reporter **display names do reach git** —
-that is a deliberate trade, and it is why the vault repository must stay private.
+**Read [`references/import-details.md`](references/import-details.md) when you need the cache/output directory layout and `--render-only`/`--full`/`--debug` flags, the content-diff write behaviour, or what reaches git (display names do; the vault repo must stay private).** **Do NOT load it** for a plain import run.
 
 ## Stage 2: reconcile the wiki
 
 After the import, reconcile `.raw/jira/` against `wiki/jira-issues/`.
 
-Read state from the deterministic header table at the top of each `.raw/jira/<KEY>.md`:
 
-```markdown
-# PROJ-45: Summary title
-
-| Field | Value |
-|---|---|
-| Type | Story |
-| Status | In Progress |
-| Priority | High |
-| Assignee | Ada Lovelace |
-| Reporter | Alan Turing |
-| Created | 2026-01-05T09:00:00.000+0100 |
-| Updated | 2026-07-28T14:22:00.000+0200 |
-| Due Date |  |
-| Project | PROJ — Project Name |
-| Parent | PROJ-12 |
-| URL | https://org.atlassian.net/browse/PROJ-45 |
-```
+**Read [`references/header-table.md`](references/header-table.md) when you need the exact fields of the `.raw/jira/<KEY>.md` header table.** **Do NOT load it** if you already know them.
 
 So `rg '^\| Status \|' .raw/jira/` answers the status question for the whole
 project in one call.
@@ -248,6 +91,7 @@ and refresh `wiki/hot.md`. When wiki content changed, also refresh
 `wiki/dashboard.md` from `wiki/goals.md` and the changed evidence. Raw-only
 connector fetches do not create wiki content events.
 
+
 ---
 
 ## Verify, do not assume
@@ -268,13 +112,6 @@ After reconciling, run the gate:
 python3 .agents/skills/wiki-lint/scripts/run-lint.py
 ```
 
-Exit `1` means a check failed. A batch of new issue pages most often trips
-`lint-orphans.py` — new pages nothing links to yet — which is a real finding, not
-noise. Link them from the relevant domain or index page.
+Exit `1` means a check failed.
 
-Watch for wikilink case: `[[proj-45]]` resolves, `[[PROJ-45]]` is reported
-dead even though the wiki accepts both.
-
-`lint-contradictions.py` reads `.raw/**/*` to decide whether an entity is
-sourced. That is why the rendered markdown stays in git: ignore `.raw/` and the
-check still passes, but it passes vacuously with every entity unsourced.
+**Read [`references/lint-notes.md`](references/lint-notes.md) when the gate fails** (orphans, wikilink case, `.raw/` ignore pitfall). **Do NOT load it** when the gate passes.

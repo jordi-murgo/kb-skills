@@ -23,24 +23,10 @@ conventions stay English.
 
 ## Data model (hybrid: YAML stack + body sections)
 
-`wiki/meta/OPEN-ISSUES.md` carries a `stack:` array in the frontmatter — the ordered work queue.
-Each item:
+`wiki/meta/OPEN-ISSUES.md` carries a `stack:` array in the frontmatter (the ordered work queue); truth
+lives in the frontmatter, body `### I-2026-NNN — Titel` sections mirror it.
 
-```yaml
-- id: I-2026-NNN               # year-resetting counter, never recycled
-  priority: P0|P1|P2|P3
-  section: <whitelist>          # one of the 12 below
-  title: "…"                    # identical to the H3 body header
-  pushed: YYYY-MM-DD
-  blocked_by: [I-2026-MMM, …]   # empty = ready
-  inconclusive_since: YYYY-MM-DD # optional, paired with inconclusive_reason
-  inconclusive_reason: "…"       # optional, paired with inconclusive_since
-  aggregated_from: [I-…, …]      # optional, read-only (set by the aggregation path)
-```
-
-In the body, each item has a `### I-2026-NNN — Titel` section under its `## <section>` block, with a
-meta line `**Priority:** … · **Pushed:** … · **WO:** …`. **Truth lives in the frontmatter**; body lines
-(`**Blocked by:**`, `**Note:**`) mirror it.
+**Read [`references/data-model.md`](references/data-model.md) when you create or edit a stack item or body section** (per-item YAML fields, body section/meta-line format). Do NOT load it for a read-only look or when the stack is empty.
 
 **Section whitelist (12 — reconciled, audit V-6).** Detail + meanings in
 [references/open-issues-template.md](references/open-issues-template.md):
@@ -86,52 +72,10 @@ If `wiki/meta/OPEN-ISSUES.md` does not exist:
 Goal: turn open todos, bugs, and non-trivial observations from the session into **synthesized** issues
 so future sessions pop them by priority.
 
-### P1 — read structure + determine the ID counter
-`Read wiki/meta/OPEN-ISSUES.md` fully. Capture the frontmatter `stack:` and the body sections.
-Compute the next id for the current year (`I-YYYY-NNN`, zero-padded 3 digits):
-1. Collect all `stack[].id` + all `aggregated_from` ids (deleted numbers still count).
-2. Scan `wiki/log.md` for resolve entries of the current year (`I-2026-(\d{3})`).
-3. `next_id = max(observed NNN) + 1`; if the year has no ids yet → `I-2026-001`.
+Steps: P1 read file + compute next id · P2 synthesize concrete, anchored (`WO:`) issues · P3 insert in sorted position · P4 verify diff + lint · P5 one commit · P6 report.
 
-**No id recycling** — deleted or aggregated numbers are never re-assigned. First push of a new year
-starts `I-<year>-001`.
+**MANDATORY — read [`references/push-flow-steps.md`](references/push-flow-steps.md) before executing any push (P1-P5): id-counter rules, synthesis criteria, insertion, verification checklist and commit format are there and the validator checks them.** Do NOT load it for a pop request.
 
-### P2 — synthesize (not copy-paste)
-Extract issues from the session (user messages, tool outputs, own observations) that are:
-- **Concrete, not vague.** "X loses Y in `<file>:L42`" — accepted. "refactor should happen somewhere" — rejected.
-- **Anchored (`WO:`).** A file, path, line, or clear area. Without an anchor it belongs in
-  `wiki/questions/` or `wiki/decisions/`, not here.
-- **Not raw session state.** "we were debugging X when context ran out" belongs in working notes.
-- **Aggregated when convergent.** 3+ new issues sharing one root → one bundled issue, not near-duplicates.
-
-Choose `section` from the 12-item whitelist. If an issue honestly fits none, **propose a new section to
-the user before filing** — never invent one silently.
-
-Per issue: one **stack item** (`priority` default P2, user may override e.g. "handoff P1"; `blocked_by`
-default `[]`, set an id if prose says "only after X"; `pushed` = today) + one **body section** under the
-matching `## <section>`:
-```
-### I-2026-NNN — <short title — WHAT>
-**Priority:** Pn · **Pushed:** YYYY-MM-DD · **WO:** `<path[:line]>`
-
-<one sentence: symptom or risk, WHY>.
-```
-Optional `**Blocked by:** [[#I-2026-MMM]]` line when `blocked_by` is set.
-
-### P3 — insert (priority-sorted)
-Insert each new stack item so the array stays sorted by the 4-key invariant (priority ASC, ready-first,
-`pushed` DESC). Do **not** naively prepend — insert at the correct position. Append body sections to the
-end of their `## <section>` block (body order is cosmetic; the work order lives in the stack).
-
-### P4 — verify the edit
-Before commit, `git diff wiki/meta/OPEN-ISSUES.md` and confirm: frontmatter `updated:` = today · no
-existing item changed · `stack[].id` set == `### I-…` header set (no drift) · every new id unique +
-`I-YYYY-NNN` · every `section` ∈ whitelist · every `blocked_by` target exists · sort correct. Then run
-`lint-open-issues --json` — zero errors required.
-
-### P5 — commit
-Exactly one commit: `docs(meta): handoff <N> open issues from <session topic>` (+ optional 1–2 context
-lines). Use the user's topic argument if given, else derive a terse description.
 
 ### P6 — final report (3 lines)
 ```
@@ -139,10 +83,6 @@ Filed: <N> new issues (IDs <I-…, I-…>) in sections: <X, Y, Z>.
 Top of stack: <id + title of the now-top ready item>.
 Commit: <short-hash> <subject>.
 ```
-
-### push does NOT
-Edit or move existing issues · file issues without a `WO:` anchor · set `aggregated_from` (that is the
-pop aggregation path) · recycle ids · mass-reorganize sections (a structure change is a separate manual commit).
 
 ---
 
@@ -193,27 +133,9 @@ Check the `WO:` anchor: file named → `ls`/`Read`, does it exist, is the sympto
 → `Read <file>` ±5 lines, is the content still there? missing tooling → `ls`/`Glob`, still absent?
 script/hook behavior → run it read-only and compare output to the claim. Four outcomes:
 
-- **F4a — already resolved** (symptom gone): remove the stack item **and** its `### I-…` body section
-  (both). Prepend a `wiki/log.md` entry (`## [YYYY-MM-DD] verify | resolved: <id> <title>` with an
-  evidence line + one-sentence root cause). `updated:` = today. Check stack/body sync. → F5.
-- **F4b — stale but partly true** (line number / count drifted): do **not** remove. Patch the inaccurate
-  part of the body section in place (fix the line number, update the count). Do not change `pushed`. No
-  log entry (issue stays open). `updated:` = today. → F5.
-- **F4c — still real** (valid and not done): perform the fix with conventional tools (Edit/Write). Then
-  remove the stack item + `### I-…` section (both), prepend a `wiki/log.md` entry
-  (`## [YYYY-MM-DD] fix | <id> <title>` with Change + Why). `updated:` = today (both files). Check sync. → F5.
-- **F4d — inconclusive** (verification without a clear result, e.g. sandbox / missing tool): do **not**
-  remove. Set `inconclusive_since: <today>` + `inconclusive_reason: "<reason>"` on the stack item; add a
-  `**Note:** inconclusive since <today> — <reason>` line to the body section (mirror). The sort invariant
-  places it last within its priority group so the next pop does not re-snag on it. `updated:` = today. → F5.
+Outcomes: **F4a** already resolved · **F4b** stale but partly true · **F4c** still real (fix it) · **F4d** inconclusive. Then F5 commit.
 
-### F5 — commit discipline
-- **F4a (resolved, no code fix):** one commit `chore(meta): resolve "<id> <title>"` (evidence + "removed from stack + body, logged in wiki/log.md").
-- **F4b (stale patch):** one commit `chore(meta): patch stale ref in "<id> <title>"`.
-- **F4c (real fix):** up to two commits — (1) the code fix `fix(<scope>): <was>` or `feat(<scope>): <was>`; (2) the meta update `chore(meta): resolve "<id> <title>"`.
-- **F4d (inconclusive):** one commit `chore(meta): mark "<id> <title>" inconclusive (since <YYYY-MM-DD>)`.
-Never `--no-verify`, never `--amend` (build fresh commits for a clean history). Run `lint-open-issues`
-before every commit — zero errors required.
+**MANDATORY — read [`references/pop-outcomes-and-commits.md`](references/pop-outcomes-and-commits.md) before applying any F4 outcome or committing (F5): per-outcome edits, `wiki/log.md` entry formats and commit subjects are checked by the validator and the log convention.** Do NOT load it when the stack is empty or all items are blocked (F2 aborts).
 
 ### F6 — final report (3 lines)
 ```
@@ -223,22 +145,8 @@ New top of stack: <id + title of the next ready item>.
 ```
 Optional 4th line with the commit hash of the final change.
 
-### F7 — aggregation path (only when the user chose (2) in F3)
-1. Remove all N affected stack items + their N `### I-…` body sections.
-2. Create **one** new stack item with the next free id describing the bundled fix, plus its body section
-   under the right `## <section>`. Set `aggregated_from: [<id-1>, …, <id-N>]`. `priority` = highest of the N.
-3. `updated:` = today. Check stack/body sync.
-4. Do **not** perform the fix — the point is consolidation, not immediate resolution.
-5. One commit `chore(meta): aggregate <N> issues into "<id> <aggregation title>"` (lists the replaced ids + one-sentence rationale).
-6. Final report as F6, Outcome = `aggregated`.
+**Read [`references/pop-aggregation-and-edges.md`](references/pop-aggregation-and-edges.md) when the user chose (2) in F3 (aggregation path F7), or when pop hits an abort/edge case (empty or all-blocked stack, dangling `blocked_by`, drift, unexpectedly large fix).** Do NOT load it for a plain F4 verify-and-fix run.
 
-### pop edge cases
-- `stack` empty → "No open issues." Abort, no commit.
-- All items blocked → list blocked ids, abort, no commit.
-- `blocked_by` points to a non-existent id → hard abort, `lint-open-issues` hint, no edit.
-- Stack/body out of sync → hard abort, no edit, lint hint.
-- Verification fails for technical reasons (sandbox, missing tool) → that is F4d (inconclusive), not an abort.
-- A fix touches more files than expected → show the diff and get user confirmation before committing.
 
 ---
 
