@@ -360,9 +360,16 @@ def _slot(flat, name):
 
 # -------------------------------------------------------------------- root
 
+def _skill_dirs(base):
+    return [p for p in base.iterdir()
+            if p.is_dir() and (p / "SKILL.md").is_file() and not p.name.startswith(".")]
+
+
 def is_upstream(root):
-    skills = [p for p in root.iterdir()
-              if p.is_dir() and (p / "SKILL.md").is_file() and not p.name.startswith(".")]
+    nested = root / "skills"
+    if nested.is_dir() and len(_skill_dirs(nested)) >= 2:  # current upstream layout: skills/<name>/SKILL.md
+        return True
+    skills = _skill_dirs(root)  # older layout: skills at the repo root
     wiki = root / "wiki"
     is_vault_wiki = wiki.is_dir() and not (wiki / "SKILL.md").is_file()  # wiki/ holding SKILL.md is the skill
     return len(skills) >= 2 and not is_vault_wiki

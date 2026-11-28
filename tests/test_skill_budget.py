@@ -27,18 +27,19 @@ MAX_BYTES = 18_000
 MAX_LINES = 500
 
 
-# Directories at the repo root that are not skills. Everything else must be one.
-NON_SKILL_DIRS = {"tests", "eval", "odd"}
+# Skills live under skills/<name>/SKILL.md; every directory there must be one.
+SKILLS_DIR = REPO / "skills"
+NON_SKILL_DIRS: set[str] = set()
 
 
 def skill_files() -> list[pathlib.Path]:
-    return sorted(REPO.glob("*/SKILL.md"))
+    return sorted(SKILLS_DIR.glob("*/SKILL.md"))
 
 
 def expected_skill_dirs() -> list[pathlib.Path]:
     return sorted(
         path
-        for path in REPO.iterdir()
+        for path in SKILLS_DIR.iterdir()
         if path.is_dir()
         and not path.name.startswith(".")
         and path.name not in NON_SKILL_DIRS
@@ -46,6 +47,11 @@ def expected_skill_dirs() -> list[pathlib.Path]:
 
 
 class SkillBudgetTests(unittest.TestCase):
+    def test_no_skill_outside_skills_dir(self):
+        """A SKILL.md left at the repo root would be invisible to every gate here."""
+        stray = sorted(p.parent.name for p in REPO.glob("*/SKILL.md"))
+        self.assertEqual(stray, [], f"skills outside skills/: {stray}")
+
     def test_every_root_directory_is_a_skill(self):
         """A gate that silently scans fewer skills always passes.
 
@@ -55,7 +61,7 @@ class SkillBudgetTests(unittest.TestCase):
         was tried first and missed a deleted SKILL.md, because 20 > 15.
         """
         missing = [p.name for p in expected_skill_dirs() if not (p / "SKILL.md").is_file()]
-        self.assertEqual(missing, [], f"root directories without SKILL.md: {missing}")
+        self.assertEqual(missing, [], f"skills/ directories without SKILL.md: {missing}")
         self.assertEqual(
             [p.parent for p in skill_files()],
             expected_skill_dirs(),

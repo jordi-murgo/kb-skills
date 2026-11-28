@@ -102,10 +102,16 @@ class SnapshotError(Exception):
 # Source inventory
 # --------------------------------------------------------------------------- #
 
+def skills_base(repo: Path) -> Path:
+    """skills/ when present (current layout), else the repo root (older layout)."""
+    nested = repo / "skills"
+    return nested if nested.is_dir() else repo
+
+
 def discover_skill_dirs(repo: Path) -> list[Path]:
-    """Root-skill discovery, same convention as tests/test_skill_budget.py."""
+    """Skill discovery under skills/, same convention as tests/test_skill_budget.py."""
     return sorted(
-        path for path in repo.iterdir()
+        path for path in skills_base(repo).iterdir()
         if path.is_dir()
         and not path.name.startswith(".")
         and path.name not in NON_SKILL_DIRS
@@ -131,8 +137,10 @@ def inventory(repo: Path) -> tuple[list[dict], dict]:
     never silently dropped problems — contract violations raise).
     """
     skill_dirs = discover_skill_dirs(repo)
+    depth = len(skills_base(repo).relative_to(repo).parts)  # 1 when skills live under skills/
+    pathspecs = [d.relative_to(repo).as_posix() for d in skill_dirs]
     raw = _git(repo, "ls-files", "-z", "--cached", "--others",
-               "--exclude-standard", "--", *(d.name for d in skill_dirs))
+               "--exclude-standard", "--", *pathspecs)
     files, deleted, ignored_bytes, ignored_count = [], [], 0, 0
     for entry in raw.decode("utf-8").split("\0"):
         if not entry:
@@ -156,13 +164,13 @@ def inventory(repo: Path) -> tuple[list[dict], dict]:
                 f"tracked cache/credential content refused in snapshot: {entry}")
         data = src.read_bytes()
         files.append({
-            "skill": parts[0], "rel": entry,
+            "skill": parts[depth], "rel": entry,
             "mode": oct(stat.S_IMODE(st.st_mode)),
             "sha256": hashlib.sha256(data).hexdigest(),
         })
     for entry in _git(repo, "ls-files", "-z", "--others", "--ignored",
                       "--exclude-standard", "--",
-                      *(d.name for d in skill_dirs)).decode("utf-8").split("\0"):
+                      *pathspecs).decode("utf-8").split("\0"):
         if entry:
             ignored_count += 1
             try:
@@ -715,7 +723,7 @@ def run_scan(run_dir: Path, compare_dir: Path | None) -> int:
     rows, promoted_bytes, failures = [], 0, 0
     for skill in skills:
         report_scratch = box.scratch / "reports" / f"{skill}.json"
-        result = box.run([identity["exec"], "scan", str(snapshot / skill),
+        result = box.run([identity["exec"], "scan", str(snapshot / skills_base(REPO_ROOT).relative_to(REPO_ROOT) / skill),
                           "--no-llm", "--format", "json",
                           "--output", str(report_scratch),
                           "--fail-on-incomplete"], f"scan-{skill}")

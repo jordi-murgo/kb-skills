@@ -22,6 +22,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
+SKILLS = REPO / "skills"
 SETTINGS = json.dumps({"disableAllHooks": True})
 ARMS = ("0", "F", "M", "N", "C")
 _cost_lock = threading.Lock()
@@ -41,10 +42,10 @@ def skill_text(skill: str, arm: str) -> str | None:
     if arm == "0":
         return None
     if arm == "F":  # original skill text, from git HEAD (the working tree may already hold the trimmed N text)
-        orig = subprocess.run(["git", "show", f"{F_REF or 'HEAD'}:{skill}/SKILL.md"], cwd=REPO, capture_output=True, text=True, check=True).stdout
+        orig = subprocess.run(["git", "show", f"{F_REF or 'HEAD'}:{ref_path(F_REF or 'HEAD', skill)}/SKILL.md"], cwd=REPO, capture_output=True, text=True, check=True).stdout
         return strip_frontmatter(orig)
     if arm == "N":  # working-tree SKILL.md (the trimmed candidate)
-        return strip_frontmatter((REPO / skill / "SKILL.md").read_text())
+        return strip_frontmatter((SKILLS / skill / "SKILL.md").read_text())
     name = "C.md" if arm == "C" else "M.md"  # C = from-scratch candidate rewrite, never copied over SKILL.md
     return (HERE / "arms" / skill / name).read_text().lstrip("\n")
 
@@ -67,16 +68,25 @@ def discover(skills, task_filter, split):
     return out
 
 
+def ref_path(ref: str, skill: str) -> str:
+    """Path of a skill inside a git ref: skills/<name> now, <name> in older history."""
+    for cand in (f"skills/{skill}", skill):
+        if subprocess.run(["git", "cat-file", "-e", f"{ref}:{cand}/SKILL.md"], cwd=REPO, capture_output=True).returncode == 0:
+            return cand
+    raise SystemExit(f"{skill}: SKILL.md not found in {ref}")
+
+
 def skill_tree(skill: str, arm: str) -> Path:
     if F_REF and arm in ("0", "F"):
         with _ref_lock:
             if skill not in _ref_cache:
                 d = Path(tempfile.mkdtemp(prefix="skref-"))
-                tar = subprocess.run(["git", "archive", F_REF, skill], cwd=REPO, capture_output=True, check=True).stdout
+                rp = ref_path(F_REF, skill)
+                tar = subprocess.run(["git", "archive", F_REF, rp], cwd=REPO, capture_output=True, check=True).stdout
                 subprocess.run(["tar", "-x", "-C", str(d)], input=tar, check=True)
-                _ref_cache[skill] = d / skill
+                _ref_cache[skill] = d / rp
             return _ref_cache[skill]
-    return REPO / skill
+    return SKILLS / skill
 
 
 def build_sandbox(skill: str, tdir: Path, arm: str) -> Path:
@@ -97,7 +107,7 @@ def build_sandbox(skill: str, tdir: Path, arm: str) -> Path:
         shutil.copytree(src, dest / sub, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "tests"))
     tj = tdir / "task.json"
     for extra in (json.loads(tj.read_text()).get("also_skills", []) if tj.exists() else []):
-        src = REPO / extra / "scripts"
+        src = SKILLS / extra / "scripts"
         if src.is_dir():  # cross-skill scripts the task needs, present in every arm
             shutil.copytree(src, sb / ".agents" / "skills" / extra / "scripts",
                             ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "tests"), dirs_exist_ok=True)

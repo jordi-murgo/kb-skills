@@ -5,7 +5,7 @@ consume copies; changes that benefit every project belong here.
 
 ## Layout rules
 
-- One skill per directory at the repo root: `<skill>/SKILL.md` plus whatever the
+- One skill per directory under `skills/`: `skills/<skill>/SKILL.md` plus whatever the
   skill owns (`scripts/`, `references/`). **Scripts are colocated with the skill
   that owns them** — a skill copied on its own into a project stays functional.
   No shared import module between skills; a helper that more than one skill

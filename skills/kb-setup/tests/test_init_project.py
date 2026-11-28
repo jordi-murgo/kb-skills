@@ -228,6 +228,18 @@ class RefusalTests(Base):
         self.assertIn("upstream", r.stderr)
         self.assertFalse((up / "kb-config.yaml").exists())
 
+    def test_upstream_repo_with_skills_dir_layout_refused(self):
+        # upstream layout: every skill lives under skills/, none at the root
+        up = Path(self._td.name) / "upstream-nested"
+        for n in ("one", "two", "wiki"):
+            (up / "skills" / n).mkdir(parents=True)
+            (up / "skills" / n / "SKILL.md").write_text("x")
+        subprocess.run(["git", "init", "-q"], cwd=up, check=True)
+        r = run("init", "--answers", self.answers, "--root", up)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("upstream", r.stderr)
+        self.assertFalse((up / "kb-config.yaml").exists())
+
     def test_real_vault_with_wiki_dir_is_accepted(self):
         proj = Path(self._td.name) / "vault"
         (proj / "wiki").mkdir(parents=True)

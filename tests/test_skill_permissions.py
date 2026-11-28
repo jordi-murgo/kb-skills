@@ -75,12 +75,12 @@ def validate_allowed_tools(text: str) -> list[str]:
 
 
 def skill_files() -> list[Path]:
-    return sorted(REPO.glob("*/SKILL.md"))
+    return sorted((REPO / "skills").glob("*/SKILL.md"))
 
 
 def expected_skill_dirs() -> list[Path]:
     return sorted(
-        path for path in REPO.iterdir()
+        path for path in (REPO / "skills").iterdir()
         if path.is_dir()
         and not path.name.startswith(".")
         and path.name not in NON_SKILL_DIRS

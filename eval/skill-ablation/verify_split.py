@@ -30,19 +30,23 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("skill")
     ap.add_argument("--trim", action="store_true")
+    ap.add_argument("--ref", default="HEAD", help="git ref holding the ORIGINAL skill (default HEAD)")
     a = ap.parse_args()
-    orig = subprocess.run(["git", "show", f"HEAD:{a.skill}/SKILL.md"], cwd=REPO, capture_output=True, text=True, check=True).stdout
+    skill_dir = REPO / "skills" / a.skill
+    orig_path = next(p for p in (f"skills/{a.skill}", a.skill)
+                     if subprocess.run(["git", "cat-file", "-e", f"{a.ref}:{p}/SKILL.md"], cwd=REPO, capture_output=True).returncode == 0)
+    orig = subprocess.run(["git", "show", f"{a.ref}:{orig_path}/SKILL.md"], cwd=REPO, capture_output=True, text=True, check=True).stdout
     if a.trim:
         required = norm((REPO / "eval/skill-ablation/arms" / a.skill / "M.md").read_text().splitlines())
     else:
         required = norm(body(orig).splitlines())
-    new_skill = body((REPO / a.skill / "SKILL.md").read_text())
+    new_skill = body((skill_dir / "SKILL.md").read_text())
     available = norm(new_skill.splitlines())
-    refs = sorted((REPO / a.skill / "references").glob("**/*.md")) if (REPO / a.skill / "references").is_dir() else []
+    refs = sorted((skill_dir / "references").glob("**/*.md")) if (skill_dir / "references").is_dir() else []
     for r in refs:
         available |= norm(r.read_text().splitlines())
     missing = sorted(required - available)
-    o, n = len(orig.encode()), len((REPO / a.skill / "SKILL.md").read_bytes())
+    o, n = len(orig.encode()), len((skill_dir / "SKILL.md").read_bytes())
     print(f"{a.skill}: SKILL.md {o} -> {n} B ({100 - 100 * n // o}% smaller); references: {len(refs)} files, {sum(r.stat().st_size for r in refs)} B; required lines {len(required)}, missing {len(missing)}")
     for l in missing[:40]:
         print("  MISSING:", l[:140])

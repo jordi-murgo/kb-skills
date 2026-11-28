@@ -9,7 +9,7 @@ becomes durable knowledge, and checks that can fail.
 This repository is the upstream source of truth. Projects copy selected skills
 into `.agents/skills/`; project-specific adaptations live in those copies, while
 improvements useful to every project belong here. Start with
-[`kb-setup`](kb-setup/SKILL.md) and the complete skill/configuration reference
+[`kb-setup`](skills/kb-setup/SKILL.md) and the complete skill/configuration reference
 in [`kb-config.example.yaml`](kb-config.example.yaml).
 
 ## Why these skills work together
@@ -73,45 +73,45 @@ limits. For the full configurable inventory, see
 
 | Skill | What it does | When to use it / boundary |
 |---|---|---|
-| [`kb-setup`](kb-setup/SKILL.md) | Installs the vault skill layout, config and gates. | Bootstrap or repair a project KB; it wires state-maintenance instructions, not project goals. |
-| [`wiki`](wiki/SKILL.md) | Defines the canonical wiki structure, navigation and hot/project-state views. | Scaffold or maintain the vault; sourced claims still pass through ingestion. |
-| [`kb-jira-sync`](kb-jira-sync/SKILL.md) | Fetches Jira issues into `.raw/jira/` for a separate wiki reconciliation. | Refresh ticket evidence; the import does not silently rewrite issue pages. |
-| [`kb-m365-fetch`](kb-m365-fetch/SKILL.md) | Fetches corporate mail, Teams and optional SharePoint material with Graph. | Capture corporate context; label the Copilot fallback as a model summary, not verbatim Graph data. |
-| [`kb-gmail-fetch`](kb-gmail-fetch/SKILL.md) | Fetches selected personal Gmail messages with bounded search. | Supplement, never replace, corporate mail; a distinct OAuth identity and source. |
-| [`doc-pipeline`](doc-pipeline/SKILL.md) | Converts Office/PDF/HTML sources to reviewed, ingest-ready Markdown. | Convert first, annotate fidelity concerns and obtain approval; it does not ingest wiki pages. |
-| [`ego-browser-research`](ego-browser-research/SKILL.md) | Captures rendered or session-bound web evidence with Ego Browser. | Use when static fetch is insufficient; authentication stays with the user. |
+| [`kb-setup`](skills/kb-setup/SKILL.md) | Installs the vault skill layout, config and gates. | Bootstrap or repair a project KB; it wires state-maintenance instructions, not project goals. |
+| [`wiki`](skills/wiki/SKILL.md) | Defines the canonical wiki structure, navigation and hot/project-state views. | Scaffold or maintain the vault; sourced claims still pass through ingestion. |
+| [`kb-jira-sync`](skills/kb-jira-sync/SKILL.md) | Fetches Jira issues into `.raw/jira/` for a separate wiki reconciliation. | Refresh ticket evidence; the import does not silently rewrite issue pages. |
+| [`kb-m365-fetch`](skills/kb-m365-fetch/SKILL.md) | Fetches corporate mail, Teams and optional SharePoint material with Graph. | Capture corporate context; label the Copilot fallback as a model summary, not verbatim Graph data. |
+| [`kb-gmail-fetch`](skills/kb-gmail-fetch/SKILL.md) | Fetches selected personal Gmail messages with bounded search. | Supplement, never replace, corporate mail; a distinct OAuth identity and source. |
+| [`doc-pipeline`](skills/doc-pipeline/SKILL.md) | Converts Office/PDF/HTML sources to reviewed, ingest-ready Markdown. | Convert first, annotate fidelity concerns and obtain approval; it does not ingest wiki pages. |
+| [`ego-browser-research`](skills/ego-browser-research/SKILL.md) | Captures rendered or session-bound web evidence with Ego Browser. | Use when static fetch is insufficient; authentication stays with the user. |
 
 ### Turn observations into knowledge
 
 | Skill | What it does | When to use it / boundary |
 |---|---|---|
-| [`wiki-ingest`](wiki-ingest/SKILL.md) | Records cited atomic observations, compares them with existing knowledge and routes candidates. | Ingest a file, URL, image or batch; zero new pages is a valid result. |
-| [`wiki-vetting`](wiki-vetting/SKILL.md) | Scores groundedness, durability, duplication and sensitivity; audits page lifecycle. | Triage a claim for review or routing; scores do not replace reading its quote and source. |
-| [`wiki-consolidate`](wiki-consolidate/SKILL.md) | Merges evidence, updates owners, holds disputes or promotes candidates. | Review provisional knowledge; append decisions and change canonical pages only when justified. |
-| [`wiki-markdown`](wiki-markdown/SKILL.md) | Defines wiki frontmatter, links, embeds and page syntax. | Write pages consistently; not a source-checking tool. |
-| [`wiki-prose`](wiki-prose/SKILL.md) | Tightens English, Spanish and Catalan wiki writing with detect-only checks. | Remove unclear or agent-sounding prose while preserving claims and citations. |
-| [`save`](save/SKILL.md) | Files a durable conversation insight or note. | Save something worth keeping; source ingestion belongs to `wiki-ingest`. |
+| [`wiki-ingest`](skills/wiki-ingest/SKILL.md) | Records cited atomic observations, compares them with existing knowledge and routes candidates. | Ingest a file, URL, image or batch; zero new pages is a valid result. |
+| [`wiki-vetting`](skills/wiki-vetting/SKILL.md) | Scores groundedness, durability, duplication and sensitivity; audits page lifecycle. | Triage a claim for review or routing; scores do not replace reading its quote and source. |
+| [`wiki-consolidate`](skills/wiki-consolidate/SKILL.md) | Merges evidence, updates owners, holds disputes or promotes candidates. | Review provisional knowledge; append decisions and change canonical pages only when justified. |
+| [`wiki-markdown`](skills/wiki-markdown/SKILL.md) | Defines wiki frontmatter, links, embeds and page syntax. | Write pages consistently; not a source-checking tool. |
+| [`wiki-prose`](skills/wiki-prose/SKILL.md) | Tightens English, Spanish and Catalan wiki writing with detect-only checks. | Remove unclear or agent-sounding prose while preserving claims and citations. |
+| [`save`](skills/save/SKILL.md) | Files a durable conversation insight or note. | Save something worth keeping; source ingestion belongs to `wiki-ingest`. |
 
 ### Find, maintain and share knowledge
 
 | Skill | What it does | When to use it / boundary |
 |---|---|---|
-| [`wiki-search`](wiki-search/SKILL.md) | Retrieves canonical pages and separately labelled recent observations; supports citation-backed answers and a retrieval eval. | Ask the KB a question; incomplete evidence means a qualified answer or abstention, not a guessed total. |
-| [`code-search`](code-search/SKILL.md) | Indexes configured source trees for lexical/vector implementation search. | Find code paths and line ranges; not a call graph or a substitute for LSP. |
-| [`wiki-lint`](wiki-lint/SKILL.md) | Runs deterministic checks for broken links, citations, frontmatter and other vault defects. | Health-check before sharing; a failed/missing check must not pass silently. |
-| [`wiki-sync`](wiki-sync/SKILL.md) | Reports pages that cite files changed in the *current* repo after the page date. | Check local file-linked claims after commits; review the diff before editing. |
-| [`wiki-git-ingest`](wiki-git-ingest/SKILL.md) | Scans watched *upstream* repositories for new release/change claims. | Refresh dependency knowledge; vet interesting changes before canonical filing. |
-| [`wiki-fold`](wiki-fold/SKILL.md) | Rolls older log entries into linked, extractive summaries. | Compress history without inventing facts; dry-run is the default. |
-| [`wiki-issues`](wiki-issues/SKILL.md) | Maintains a prioritized open-issues stack with checked IDs and format. | File a handoff or work the top issue; not a substitute for lint. |
-| [`kb-publish`](kb-publish/SKILL.md) | Generates and pushes GitHub/GitLab Wiki pages; also exports a new-directory-only OKF bundle. | Lint and dry-run first, inspect, then explicitly authorize publication. |
+| [`wiki-search`](skills/wiki-search/SKILL.md) | Retrieves canonical pages and separately labelled recent observations; supports citation-backed answers and a retrieval eval. | Ask the KB a question; incomplete evidence means a qualified answer or abstention, not a guessed total. |
+| [`code-search`](skills/code-search/SKILL.md) | Indexes configured source trees for lexical/vector implementation search. | Find code paths and line ranges; not a call graph or a substitute for LSP. |
+| [`wiki-lint`](skills/wiki-lint/SKILL.md) | Runs deterministic checks for broken links, citations, frontmatter and other vault defects. | Health-check before sharing; a failed/missing check must not pass silently. |
+| [`wiki-sync`](skills/wiki-sync/SKILL.md) | Reports pages that cite files changed in the *current* repo after the page date. | Check local file-linked claims after commits; review the diff before editing. |
+| [`wiki-git-ingest`](skills/wiki-git-ingest/SKILL.md) | Scans watched *upstream* repositories for new release/change claims. | Refresh dependency knowledge; vet interesting changes before canonical filing. |
+| [`wiki-fold`](skills/wiki-fold/SKILL.md) | Rolls older log entries into linked, extractive summaries. | Compress history without inventing facts; dry-run is the default. |
+| [`wiki-issues`](skills/wiki-issues/SKILL.md) | Maintains a prioritized open-issues stack with checked IDs and format. | File a handoff or work the top issue; not a substitute for lint. |
+| [`kb-publish`](skills/kb-publish/SKILL.md) | Generates and pushes GitHub/GitLab Wiki pages; also exports a new-directory-only OKF bundle. | Lint and dry-run first, inspect, then explicitly authorize publication. |
 
 ### Research and decide what to reuse
 
 | Skill | What it does | When to use it / boundary |
 |---|---|---|
-| [`research-brief`](research-brief/SKILL.md) | Constructs or audits a research brief with falsification questions and stopping conditions. | Set the question and evidence bar before a queued research run. |
-| [`autoresearch`](autoresearch/SKILL.md) | Runs an iterative source-backed research loop into provisional observations and synthesis. | Investigate a topic; queue mode needs project-local helpers and human framing/approval. |
-| [`vampirize`](vampirize/SKILL.md) | Tests an external idea/repo for project fit, evidence and reuse rights. | Decide adopt, integrate, reimplement or reject; no code copying without a passing rights gate. |
+| [`research-brief`](skills/research-brief/SKILL.md) | Constructs or audits a research brief with falsification questions and stopping conditions. | Set the question and evidence bar before a queued research run. |
+| [`autoresearch`](skills/autoresearch/SKILL.md) | Runs an iterative source-backed research loop into provisional observations and synthesis. | Investigate a topic; queue mode needs project-local helpers and human framing/approval. |
+| [`vampirize`](skills/vampirize/SKILL.md) | Tests an external idea/repo for project fit, evidence and reuse rights. | Decide adopt, integrate, reimplement or reject; no code copying without a passing rights gate. |
 
 ## One end-to-end path
 
@@ -189,7 +189,7 @@ exists is not a symlink that works:
 for l in .claude/skills/*; do [ -f "$l/SKILL.md" ] || echo "BROKEN: $l"; done
 ```
 
-See `kb-setup/SKILL.md` for the full wiring procedure and its failure modes.
+See `skills/kb-setup/SKILL.md` for the full wiring procedure and its failure modes.
 
 ## Updating a vault from this upstream
 
@@ -206,10 +206,11 @@ project-owned skills outside this selection untouched.
 # Run from the kb-skills checkout. Set VAULT to the target vault root.
 export VAULT=/path/to/project-kb
 
-for entry in */SKILL.md; do
-  skill=${entry%/SKILL.md}
+for entry in skills/*/SKILL.md; do
+  dir=${entry%/SKILL.md}
+  skill=${dir#skills/}
   rm -rf "$VAULT/.agents/skills/$skill"
-  cp -R "$skill" "$VAULT/.agents/skills/$skill"
+  cp -R "$dir" "$VAULT/.agents/skills/$skill"
 done
 ```
 
@@ -219,9 +220,10 @@ Prove the copied skills match, then run the affected skill's smoke command from
 the vault root:
 
 ```bash
-for entry in */SKILL.md; do
-  skill="${entry%/SKILL.md}"
-  diff -rq "$skill" "$VAULT/.agents/skills/$skill" || exit 1
+for entry in skills/*/SKILL.md; do
+  dir="${entry%/SKILL.md}"
+  skill="${dir#skills/}"
+  diff -rq "$dir" "$VAULT/.agents/skills/$skill" || exit 1
 done
 
 (cd "$VAULT" && python3 .agents/skills/code-search/scripts/code-search.py doctor --json)
@@ -235,14 +237,14 @@ the upstream version and local adaptations reviewable.
 ## Keeping project state current
 
 kb-setup installs one marked maintenance block into the project root `AGENTS.md`
-(see [`kb-setup/assets/project-agents-block.md`](kb-setup/assets/project-agents-block.md)).
+(see [`kb-setup/assets/project-agents-block.md`](skills/kb-setup/assets/project-agents-block.md)).
 Every changed-content batch must update the navigation (`index.md`,
 sub-indexes) plus the state views: `wiki/hot.md`, `wiki/log.md` and
 `wiki/dashboard.md`. `wiki/goals.md` defines approved outcomes with observable
 success criteria; `wiki/dashboard.md` records evidence-backed goal status, gaps
 and next steps — it is project progress, not the lint-health view at
 `wiki/meta/dashboard.md`. Schema, templates and evidence rules:
-[`wiki/references/project-state.md`](wiki/references/project-state.md).
+[`wiki/references/project-state.md`](skills/wiki/references/project-state.md).
 
 Setup preserves existing project instructions, goals and manual notes — it only
 bootstraps missing state views. No-op/unchanged batches and raw-only fetches do
@@ -292,8 +294,8 @@ environment, not `kb-config.yaml`. There is no automatic switch to a public
 provider if an endpoint fails. Lexical retrieval and the static lifecycle/lint
 checks have no model requirement. A decision score is a routing signal:
 calibrate the chosen model on labelled cases and review the source before
-promoting a claim. See [`wiki-vetting`](wiki-vetting/SKILL.md) and the
-[`wiki-search` index reference](wiki-search/references/index.md).
+promoting a claim. See [`wiki-vetting`](skills/wiki-vetting/SKILL.md) and the
+[`wiki-search` index reference](skills/wiki-search/references/index.md).
 
 Credentials never live in this file. Jira reads `ATLASSIAN_EMAIL` and
 `ATLASSIAN_API_KEY` from the environment, `.env`, or `.env.local`. The historical

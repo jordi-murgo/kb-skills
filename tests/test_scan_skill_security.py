@@ -45,6 +45,23 @@ def make_repo() -> Path:
                    capture_output=True, env=GIT_ENV)
     return repo
 
+class NestedLayoutInventoryTest(unittest.TestCase):
+    """The current layout keeps skills under skills/<name>/; inventory must name them by <name>."""
+
+    def test_skills_under_skills_dir_are_inventoried_by_name(self):
+        module = load_module()
+        repo = make_repo()
+        (repo / ".gitignore").write_text("__pycache__/\n")
+        skill = repo / "skills" / "skill-a"
+        (skill / "scripts").mkdir(parents=True)
+        (skill / "SKILL.md").write_text("---\nname: skill-a\n---\nbody\n")
+        (skill / "scripts" / "run.sh").write_text("#!/bin/sh\ntrue\n")
+        subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True, capture_output=True, env=GIT_ENV)
+        files, _ = module.inventory(repo)
+        self.assertEqual({f["skill"] for f in files}, {"skill-a"})
+        self.assertIn("skills/skill-a/SKILL.md", {f["rel"] for f in files})
+
+
 class InventoryTest(unittest.TestCase):
     def setUp(self):
         self.module = load_module()
