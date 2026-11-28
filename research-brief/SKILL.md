@@ -71,33 +71,13 @@ The pre-flight checklist in `references/preflight-checklist.md` is the canonical
 
 ### Phase 1 — Frame check (W12)
 
-Ask one clarifying question to the user, even in Auto Mode:
+Ask the user one framing question before drafting, even in Auto Mode: the framing decision must be human-confirmed.
 
-> The current title is "<title>". Before I draft the brief, are these two assumptions right?
-> 1. The framing question itself is well-posed (no broader question we should be answering instead).
-> 2. The program assignment "<program>" is the right primary lane.
->
-> If you spot a better framing or program, say so. Otherwise reply "go".
-
-This is the one place where Auto Mode does **not** apply — the framing decision must be human-confirmed because it's the one decision the loop cannot recover from later.
+**MANDATORY — read [`references/construct-compose.md`](references/construct-compose.md) before asking the Phase 1 question and before composing any section (Phase 2).** It holds the exact W12 question and the per-section rules; skipping it breaks the W1-W12 hard gates. Do NOT load it in audit mode.
 
 ### Phase 2 — Compose
 
-Fill the brief skeleton in `references/brief-skeleton.md`. Every section is mandatory. Sections explicitly designed to enforce conventions:
-
-- **Topic** (W2): no numerical claims unless cited inline.
-- **Why now**: concrete unblock or hebel, not vague rationale.
-- **Meta-question** (W12): one-paragraph self-challenge on the framing. Records what alternative framings were considered.
-- **Objectives** (W3): each numbered objective ends with a *Falsification* sub-bullet — what would prove this thesis wrong, what would the contrary evidence look like.
-- **Source classes, not instances** (W1): list source *categories* (e.g. "≥3 major DACH commercial law firms with published 2025–2026 AI-Act commentary"). Concrete names allowed only with `# example, verify currency` inline marker.
-- **Source-tier quotas** (W7): use the tier vocabulary — Primary / Expert-secondary / Practitioner — with per-tier minimums.
-- **DE-source quota** (W6): if `requires_de_source_quota = true`, include the phrase "≥30% German-language primary sources" (or higher).
-- **Stopping condition — two tiers** (W4): explicit `Must-have:` block (gates completion) and `Best-effort:` block ("if not found, write an Evidence-Gap section, do not fabricate").
-- **Phase-0 scout requirement** (W8): explicit instruction to spend the first hour verifying that the named sources still exist before deep research.
-- **Cost ceiling — three-factor justification** (W9): for `MAX_DEPTH`, `MAX_SOURCES`, `MAX_TOKENS_SYNTHESIS`, name the three inputs: sub-topic count, citation intensity, time-sensitivity.
-- **Output path** (W11): all outputs first land in `wiki/meta/draft-<task-id>/`. After human review, a human (or a project-local promotion step) moves them to their final paths; no promotion skill ships with this repo.
-- **Exemplar reference** (W10): link at least one existing high-quality wiki page as output-structure exemplar. For first-of-program briefs where no exemplar exists, mark explicitly: `Exemplar: TBD (this brief's output will become the program-{X} exemplar).`
-- **Deliverables** (W5): any deliverable inside `wiki/decisions/` must be named `Decision-Brief-…` (not `Decision-…`) and the brief must instruct the loop to add a `Decision Pending Human Review` marker to the frontmatter.
+Fill every section of the brief skeleton in `references/brief-skeleton.md`; the per-section convention rules are in `references/construct-compose.md`.
 
 ### Phase 3 — Pre-flight
 
@@ -105,33 +85,7 @@ Run `references/preflight-checklist.md` over the draft. Each W1-W12 has a check.
 
 ### Phase 4 — Persist
 
-1. Write the brief to `wiki/meta/brief-<task-id>-<slug>.md` with frontmatter:
-   ```yaml
-   ---
-   type: meta
-   title: "Brief — <task-id>: <Title>"
-   created: <today>
-   updated: <today>
-   tags: [meta, autoresearch, brief, …]
-   status: ready
-   program: <program>
-   brief_version: 1
-   conventions_applied: W1,W2,W3,W4,W5,W6,W7,W8,W9,W10,W11,W12
-   warnings: [<list of warn-level findings>]
-   related:
-     - "[[research-queue]]"
-   ---
-   ```
-2. Update `wiki/meta/research-queue.md`:
-   - Replace `_to brief_` (or stale brief link) with `[[brief-<task-id>-<slug>]]`.
-   - Bump the row's `Updated` column to today.
-
-### Phase 5 — Report
-
-Return to the user:
-- Brief path.
-- Conventions passed and any warnings.
-- Sections that needed the most human input during framing (signal for skill improvement).
+**MANDATORY — read [`references/construct-persist.md`](references/construct-persist.md) before writing the brief file.** It holds the required frontmatter (`brief_version: 1`, `conventions_applied`, `warnings`) and the queue-row update that `autoresearch` gates on. Do NOT load it before the pre-flight passes.
 
 ---
 
@@ -139,22 +93,8 @@ Return to the user:
 
 1. Read the existing brief file.
 2. Run `references/preflight-checklist.md`.
-3. Produce a section-by-section report:
-   - Section | Convention | Status (pass / warn / **fail**) | Suggested edit.
-4. If any hard gate fails, mark the brief as `brief_version: 0` (or leave absent) — explicitly **not** version 1 — and offer to apply the suggested edits in-place.
-5. If only warnings exist, offer to either fix the warnings or accept them with a one-line rationale appended to the brief's `warnings:` frontmatter list.
-6. After successful audit + edits, set `brief_version: 1`, write `conventions_applied:` and `warnings:` frontmatter, update `research-queue.md` `Updated:` column.
 
----
-
-## Hard-gate integration with `autoresearch`
-
-The `autoresearch` skill's no-argument flow (see the `autoresearch` skill) refuses any task whose brief lacks `brief_version: 1`. The error surface is:
-
-> `Refusing to start R-YYYY-NNN: brief does not carry brief_version: 1.
-> Run the research-brief skill in audit mode first.`
-
-The `autoresearch` skill change is a one-line frontmatter check, not a rewrite. See `references/conventions.md` § *Autoresearch integration* for the exact patch.
+**MANDATORY — read [`references/audit-and-gate.md`](references/audit-and-gate.md) before reporting audit results or setting `brief_version`.** It holds the report format, the hard-gate/warning handling and the `autoresearch` refusal contract. Do NOT load it in construct mode.
 
 ---
 
