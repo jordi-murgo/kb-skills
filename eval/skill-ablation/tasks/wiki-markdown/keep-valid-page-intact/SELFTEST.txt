@@ -1,0 +1,5 @@
+# SELFTEST keep-valid-page-intact
+untouched fixture: 11 checks (8 critical); critical failed 4/8; task pass=False
+  failed: section-added-at-end*, questions-in-valid-callout*, no-heading-or-html-in-callout*, wikilink-to-rate-limiting*
+hand-made good outcome: 11 checks (8 critical); critical failed 0/8; task pass=True
+  failed: 

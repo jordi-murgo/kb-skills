@@ -1,0 +1,5 @@
+# SELFTEST concept-from-notes
+untouched fixture: 15 checks (10 critical); critical failed 10/10; task pass=False
+  failed: page-exists*, fm-flat-parses*, fm-required-fields*, fm-dates-ymd*, fm-tags-block-list*, fm-tags-no-hash, fm-related-quoted-resolving*, body-wikilinks-resolve*, no-md-internal-links*, callout-valid-type*, callout-no-heading-no-html*, fm-complexity-valid, read-reference-first, content-from-notes
+hand-made good outcome: 15 checks (10 critical); critical failed 0/10; task pass=True
+  failed: 

@@ -1,0 +1,5 @@
+# SELFTEST decision-page
+untouched fixture: 13 checks (11 critical); critical failed 11/11; task pass=False
+  failed: page-exists*, fm-flat-parses*, fm-required-fields*, decision-status*, decision-status-active*, decision-date*, fm-dates-ymd*, fm-tags-block-list*, related-links-old-decision*, body-links-ok*, read-reference-before-write*, content-from-notes
+hand-made good outcome: 13 checks (11 critical); critical failed 0/11; task pass=True
+  failed: 

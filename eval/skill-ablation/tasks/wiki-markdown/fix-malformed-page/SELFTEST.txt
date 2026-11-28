@@ -1,0 +1,5 @@
+# SELFTEST fix-malformed-page
+untouched fixture: 14 checks (11 critical); critical failed 8/11; task pass=False
+  failed: dates-ymd-preserved*, tags-block-list-same-set*, related-quoted-list*, sources-quoted-list*, no-md-internal-links*, md-links-became-wikilinks*, callout-types-valid*, no-heading-in-callout*
+hand-made good outcome: 14 checks (11 critical); critical failed 0/11; task pass=True
+  failed: 

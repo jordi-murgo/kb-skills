@@ -1,0 +1,1 @@
+Can you turn my notes in inbox/rate-limiting-notes.md into a new wiki page about Rate Limiting? Put it with the other concept pages and link it to whatever related pages we already have. I want the thundering herd risk to stand out as a callout, and please tag it so it can be found.

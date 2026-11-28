@@ -1,0 +1,1 @@
+{"id": "decision-page", "skill": "wiki-markdown", "split": "dev", "description": "Create a decision page whose type-specific fields live in references/frontmatter.md; reading it first is the documented rule."}

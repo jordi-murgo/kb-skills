@@ -1,0 +1,1 @@
+On the Idempotency page, add an "Open questions" section at the end with two questions: how long we should keep idempotency keys, and whether keys should be scoped per tenant. Format them as a callout so they stand out, and mention that the first one overlaps with the Rate Limiting page.

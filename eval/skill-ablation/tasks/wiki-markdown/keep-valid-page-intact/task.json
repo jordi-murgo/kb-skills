@@ -1,0 +1,1 @@
+{"id": "keep-valid-page-intact", "skill": "wiki-markdown", "split": "dev", "description": "Negative: an already valid page gets one requested edit; everything else must stay byte-identical."}
