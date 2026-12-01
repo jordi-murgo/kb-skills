@@ -32,15 +32,21 @@ consume copies; changes that benefit every project belong here.
    There is no `wiki/`-only fallback: resolving to the wrong root fails
    silently, which is worse than failing loudly.
 2. **Nothing project-specific in skill code**: models, endpoints, paths and
-   watch lists come from `kb-config.yaml` at the vault root or environment
-   variables, with boring defaults. Copy `kb-config.example.yaml` when adding a
-   section, and keep credentials in env/`.env.local`, never in config.
-   Config values may carry `${VAR}` / `${VAR:-default}` macros expanded from
-   the environment; scripts load vault-root `.env` then `.env.local` at startup
-   (process env wins, later file wins; the loader and the macro expander are
-   inlined per skill, never imported — precedent: `load_config` in
-   `kb-jira-sync`). Copy `.env.example` when wiring a vault. Precedence overall:
-   CLI flag > kb-config value (macro-expanded) > built-in default.
+   watch lists come from `kb-config.yaml` at the vault root, with boring
+   defaults. Copy `kb-config.example.yaml` when adding a section, and keep
+   credentials in env/`.env.local`, never in config. Scripts do **not** read
+   model/endpoint env vars directly: to drive a value from the environment,
+   reference it from `kb-config.yaml` with a `${VAR:-default}` macro
+   (`default` when `VAR` is unset or empty). Bare `${VAR}` expands to an empty
+   string when unset: `wiki-search` treats that as unset, `code-search` rejects
+   an empty model/endpoint — prefer the `:-default` form. Scripts load
+   vault-root `.env` then `.env.local` at startup to
+   supply macro values (process env wins, later file wins; the loader and the
+   macro expander are inlined per skill, never imported — precedent:
+   `load_config` in `kb-jira-sync`). Copy `.env.example` when wiring a vault.
+   Precedence overall: CLI flag > kb-config value (macro-expanded) > built-in
+   default. Direct env reads are limited to credentials and operational
+   switches (`WIKI_SEM_NO_FTS5`, `KM_VAULT_PATH`, `COPILOT_DEBUG`).
 3. **Gates must fail**: before trusting any lint/gate, inject a fault and
    confirm a non-zero exit. A gate that has never failed has never been tested.
 4. **Python stdlib only** for the wiki tooling (urllib, json, sqlite3, hashlib,
@@ -68,8 +74,12 @@ consume copies; changes that benefit every project belong here.
 ## Embeddings (wiki-search)
 
 Index at `.cache/wiki-search/index.db` is derived: deleting it must always be
-safe. Model/endpoint from env (`WIKI_SEM_MODEL`, `WIKI_SEM_ENDPOINT`, shared
-`WIKI_OLLAMA_URL`) with defaults `bge-m3` at `http://127.0.0.1:11434`. Embedding dimensions read from
+safe. Model/endpoint come from `kb-config.yaml` (`wiki_search`, falling back
+per key to `embeddings`), defaults `bge-m3` at `http://127.0.0.1:11434`. The
+example config wires them to the environment with
+`${WIKI_SEM_MODEL:-bge-m3}` / `${WIKI_OLLAMA_URL:-http://127.0.0.1:11434}`;
+without those macros in the vault's config, exporting the variables changes
+nothing. Embedding dimensions read from
 SQLite `meta` come back as **strings** — cast before comparing (this bug
 survived one fix; it had two call sites).
 

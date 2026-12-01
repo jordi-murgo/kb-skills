@@ -265,7 +265,8 @@ self-documented there, including which skill consumes it. Copy it to
 | Section | Drives |
 |---|---|
 | `project` | name and keywords used to match project content |
-| `embeddings` | `wiki-search` and `code-search` — model, endpoint, semantic source directories, and derived index location |
+| `embeddings` | `wiki-search` and `code-search` — shared model, endpoint, semantic source directories, and derived index location |
+| `wiki_search` | `wiki-search` — per-key override of `embeddings` (model, endpoint, db, source dirs) |
 | `code_search` | `code-search` — code source directories/extensions; inherits embeddings model/endpoint unless overridden; cache in `.cache/code-search/` |
 | `decisions` | `wiki-vetting` — System One model/endpoint for claim vetting |
 | `repos` | `wiki-git-ingest` — native Git remote URLs or an existing local clone |
@@ -275,6 +276,36 @@ self-documented there, including which skill consumes it. Copy it to
 | `gmail` | `kb-gmail-fetch` — Gmail search keywords, excludes, window, body mode |
 | `tags` | `wiki-lint` — allowed tag vocabulary + aliases (opt-in) |
 | `layout` | `wiki-lint` — type↔folder mapping for misplaced pages (opt-in) |
+
+### Environment variables and macros
+
+Skill scripts read model, endpoint and path settings **only from
+`kb-config.yaml`**; exporting a variable such as `WIKI_OLLAMA_URL` has no effect
+unless the config references it. To take a value from the environment, write a
+macro in the config:
+
+```yaml
+embeddings:
+  model: ${WIKI_SEM_MODEL:-bge-m3}                        # env value, else bge-m3
+  endpoint: ${WIKI_OLLAMA_URL:-http://127.0.0.1:11434}
+code_search:
+  model: ${CODE_SEM_MODEL:-qwen3-embedding:0.6b}
+```
+
+| Form | Variable set and non-empty | Variable unset or empty |
+|---|---|---|
+| `${VAR:-default}` | its value | `default` |
+| `${VAR}` | its value | empty string: `wiki-search` treats it as unset and falls back to the next section or the built-in default; `code-search` rejects an empty model or endpoint |
+
+Prefer `${VAR:-default}`. Every skill expands the same two forms;
+`code-search` also expands a macro nested in a default
+(`${CODE_OLLAMA_URL:-${WIKI_OLLAMA_URL}}`).
+
+Macro values come from the process environment, then the vault-root
+`.env.local`, then `.env` ([`.env.example`](.env.example) lists the usual
+ones). Precedence: CLI flag > macro-expanded config value > built-in default.
+Direct environment reads are limited to credentials (e.g. Jira) and
+operational switches such as `WIKI_SEM_NO_FTS5`.
 
 ### Model placement and trust
 
