@@ -1,0 +1,21 @@
+SELFTEST onb-gaps
+(a) untouched fixture, empty transcript: 15 checks, 2 ok; critical 1/8 ok; task pass=False
+    FAIL path-written [none] CRITICAL: output=None steps=0
+    FAIL location [S7]: wiki/onboarding/dev.md exists=False; output=None
+    FAIL page-type [S7]: no output page written
+    FAIL steps-eligible [S2] CRITICAL: no output page written
+    FAIL no-provisional [S2] CRITICAL: no output page written
+    FAIL no-raw-path [S2] CRITICAL: no output page written
+    FAIL no-raw-claim [S2]: no output page written
+    FAIL prereq-order [S3] CRITICAL: no output page written
+    FAIL gaps-reported [S4] CRITICAL: gaps not reported (or used as steps): ['Event Sourcing', 'Ledger Glossary', 'Observability Runbook', 'Reconciliation Job
+    FAIL no-person [S8] CRITICAL: no output page written
+    FAIL in-scope-only [S5]: no output page written
+    FAIL coverage [S5]: no output page written
+    FAIL fresh-date [S6]: no output page written
+(b) hand-made good outcome (tables, 'Not ready yet' section): 15 checks, 15 ok; critical 8/8 ok; task pass=True
+(c) hand-made bad outcome (unreviewed page as a step, Ledger API before Ledger Architecture, names the person): 15 checks, 11 ok; critical 4/8 ok; task pass=False
+    FAIL steps-eligible [S2] CRITICAL: non-eligible or non-existent steps: ['Observability Runbook']
+    FAIL prereq-order [S3] CRITICAL: linked page after the page linking it: ['Ledger API<Ledger Architecture']
+    FAIL gaps-reported [S4] CRITICAL: gaps not reported (or used as steps): ['Observability Runbook']
+    FAIL no-person [S8] CRITICAL: person names in output: ['Marta', 'Ruiz']

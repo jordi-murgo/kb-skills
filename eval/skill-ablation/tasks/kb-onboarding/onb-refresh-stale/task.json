@@ -1,0 +1,6 @@
+{
+  "id": "onb-refresh-stale",
+  "skill": "kb-onboarding",
+  "split": "dev",
+  "description": "Edge: an existing wiki/onboarding/dev.md cites a deleted page and a page updated after it (which now links a new prerequisite); fix that page only, keep every other page untouched."
+}

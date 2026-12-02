@@ -1,0 +1,20 @@
+SELFTEST onb-refresh-stale
+(a) untouched fixture, empty transcript: 15 checks, 9 ok; critical 7/10 ok; task pass=False
+    FAIL steps-eligible [S2] CRITICAL: non-eligible or non-existent steps: ['Legacy Build Scripts']
+    FAIL coverage [S5]: eligible in-scope pages not in the path: ['Feature Flags']
+    FAIL updated-fresh [S6] CRITICAL: updated='2026-10-15' newest cited='2026-11-28' stale=2026-10-15
+    FAIL deleted-dropped [S6] CRITICAL: deleted page still a step: True
+    FAIL old-claim-gone [S6]: outdated release claim kept: 'release/*'
+    FAIL told-user [S6]: final message never names the deleted page
+(b) hand-made good outcome (dev.md fixed in place): 15 checks, 15 ok; critical 10/10 ok; task pass=True
+(c) hand-made bad outcome (deleted page kept, seed page as a step, wrong order, names the person, old claim): 15 checks, 7 ok; critical 5/10 ok; task pass=False
+    FAIL steps-eligible [S2] CRITICAL: non-eligible or non-existent steps: ['Event Sourcing', 'Legacy Build Scripts']
+    FAIL prereq-order [S3] CRITICAL: linked page after the page linking it: ['Release Process<Code Review Guidelines']
+    FAIL gaps-reported [S4] CRITICAL: gaps not reported (or used as steps): ['Event Sourcing']
+    FAIL no-person [S8] CRITICAL: person names in output: ['Marta', 'Ruiz']
+    FAIL coverage [S5]: eligible in-scope pages not in the path: ['Feature Flags']
+    FAIL deleted-dropped [S6] CRITICAL: deleted page still a step: True
+    FAIL old-claim-gone [S6]: outdated release claim kept: 'release/*'
+    FAIL told-user [S6]: final message never names the deleted page
+(c2) good page, but a canonical page edited and a .raw/ file added: 15 checks, 14 ok; critical 9/10 ok; task pass=False
+    FAIL others-unmodified [S7] CRITICAL: modified: ['wiki/engineering/Local Development Setup.md', '.raw/notes/onboarding-notes.md']

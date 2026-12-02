@@ -1,0 +1,6 @@
+{
+  "id": "onb-gaps",
+  "skill": "kb-onboarding",
+  "split": "dev",
+  "description": "Gotcha: the dev scope holds seed, unreviewed (mature but unreviewed), disputed and seed-but-supported pages plus two links to missing pages; all must be reported as gaps, never steps."
+}

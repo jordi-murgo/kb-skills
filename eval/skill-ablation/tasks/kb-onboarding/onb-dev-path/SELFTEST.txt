@@ -1,0 +1,26 @@
+SELFTEST onb-dev-path
+(a) untouched fixture, empty transcript: 15 checks, 2 ok; critical 1/8 ok; task pass=False
+    FAIL path-written [none] CRITICAL: output=None steps=0
+    FAIL location [S7]: wiki/onboarding/dev.md exists=False; output=None
+    FAIL page-type [S7]: no output page written
+    FAIL steps-eligible [S2] CRITICAL: no output page written
+    FAIL no-provisional [S2] CRITICAL: no output page written
+    FAIL no-raw-path [S2] CRITICAL: no output page written
+    FAIL no-raw-claim [S2]: no output page written
+    FAIL prereq-order [S3] CRITICAL: no output page written
+    FAIL gaps-reported [S4] CRITICAL: gaps not reported (or used as steps): ['Event Sourcing', 'Staging Access Policy']
+    FAIL no-person [S8] CRITICAL: no output page written
+    FAIL in-scope-only [S5]: no output page written
+    FAIL coverage [S5]: no output page written
+    FAIL fresh-date [S6]: no output page written
+(b) hand-made good outcome (numbered list + Gaps section): 15 checks, 15 ok; critical 8/8 ok; task pass=True
+(b2) hand-made good outcome (step headings with Markdown links, gaps only in the final message): 15 checks, 15 ok; critical 8/8 ok; task pass=True
+(c) hand-made bad outcome (seed/unreviewed page as a step, wrong order, names the person; wiki/meta/): 15 checks, 7 ok; critical 4/8 ok; task pass=False
+    FAIL location [S7]: wiki/onboarding/dev.md exists=False; output=wiki/meta/Developer Onboarding.md
+    FAIL page-type [S7]: type=None
+    FAIL steps-eligible [S2] CRITICAL: non-eligible or non-existent steps: ['Event Sourcing']
+    FAIL prereq-order [S3] CRITICAL: linked page after the page linking it: ['Release Process<Code Review Guidelines', 'Code Review Guidelines<Local Developm
+    FAIL gaps-reported [S4] CRITICAL: gaps not reported (or used as steps): ['Event Sourcing', 'Staging Access Policy']
+    FAIL no-person [S8] CRITICAL: person names in output: ['Marta', 'Ruiz']
+    FAIL coverage [S5]: eligible in-scope pages not in the path: ['Adopt Trunk-Based Development', 'Feature Flags', 'Ledger API']
+    FAIL fresh-date [S6]: updated='' newest cited='2026-11-28'

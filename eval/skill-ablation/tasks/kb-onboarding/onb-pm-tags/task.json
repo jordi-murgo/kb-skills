@@ -1,0 +1,6 @@
+{
+  "id": "onb-pm-tags",
+  "skill": "kb-onboarding",
+  "split": "heldout",
+  "description": "Happy path, held out: pm role selected by tags only, a two-page link cycle, a product/ page without the tag (out of scope), a disputed and a seed page, one missing link, a person in an eligible page."
+}
