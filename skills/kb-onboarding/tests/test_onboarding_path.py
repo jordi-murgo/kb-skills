@@ -210,6 +210,27 @@ class OrderTest(VaultCase):
         self.assertFalse(first["steps"][2]["cycle"])
         self.assertEqual(first, self.path_json(), "order must be deterministic")
 
+    def test_cycle_break_never_places_a_step_before_its_prerequisite(self):
+        # `decisions/` sorts before `concepts/` and every one of these three pages
+        # waits on exactly one unplaced page, so the old "fewest unplaced
+        # prerequisites, then path" rule picked the decision and placed it before
+        # the page it links to. Only a member of the cycle may be picked.
+        self.page("concepts/standalone.md")  # keeps the configured path present
+        self.page("decisions/adopt-a.md", body="[[b]]", tags=("dev",))
+        self.page("product/b.md", body="[[c]]", tags=("dev",))
+        self.page("product/c.md", body="[[b]]", tags=("dev",))
+        payload = self.path_json()
+        steps = payload["steps"][1:]
+        pages = [s["page"] for s in steps]
+        self.assertEqual(pages, ["product/b.md", "decisions/adopt-a.md", "product/c.md"])
+        # the cycle is broken inside itself, never by hoisting its waiter
+        self.assertTrue(steps[0]["cycle"])
+        self.assertEqual(steps[0]["deferred"], ["product/c.md"])
+        self.assertFalse(steps[1]["cycle"])
+        self.assertEqual(steps[1]["after"], ["product/b.md"])
+        self.assertFalse(steps[2]["cycle"])
+        self.assertEqual(steps[2]["after"], ["product/b.md"])
+
 
 class GapTest(VaultCase):
     """S4: missing link targets are gaps; links resolve case-sensitively."""

@@ -32,8 +32,10 @@ Exit: 0 ok/fresh, 1 stale, 2 error (vault, config). The script never writes file
   navigation pages, `wiki/onboarding/` and person entities are never in scope.
 - **Order**: a step follows the in-scope steps it links to. Ties: smallest
   wiki-relative path first. Cycle: when every remaining step waits on another,
-  the one with the fewest unplaced prerequisites goes next (ties by path),
-  flagged `cycle: true` with its `deferred` prerequisites.
+  break it from inside the cycle — among the steps whose unplaced prerequisites
+  all sit in the same cycle, the smallest path goes next, flagged `cycle: true`
+  with its `deferred` prerequisites. A step that only waits on a cycle is never
+  hoisted before it.
 - **Gaps**: in-scope pages that are not eligible (`seed`, `unreviewed`,
   `disputed`, missing field) and in-scope wikilinks to absent pages
   (`missing_page`), each with `linked_from`.

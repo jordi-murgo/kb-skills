@@ -32,10 +32,12 @@ Contract
 - Order: a step comes after the in-scope steps it links to (frontmatter links
   included). Tie rule: among steps whose prerequisites are all placed, the
   smallest wiki-relative path (code-point order) goes first. Cycle rule: when
-  every remaining step still waits on another, the remaining step with the
-  fewest unplaced prerequisites goes next (ties: smallest path); it is marked
-  `cycle: true` and its unplaced prerequisites are listed in `deferred`
-  (`after` lists the prerequisites already placed).
+  every remaining step still waits on another, the cycle is broken from inside
+  itself: among the remaining steps whose unplaced prerequisites all belong to
+  the same cycle (a sink strongly connected component), the smallest path goes
+  next. It is marked `cycle: true` and its unplaced prerequisites are listed in
+  `deferred` (`after` lists the prerequisites already placed). A step that only
+  waits on a cycle is never hoisted before it.
 - Freshness (check): every wikilink in the path page is a citation. Exit 1 when
   one does not resolve to an existing page, resolves to a page that is not
   eligible, or resolves to a page whose `updated` is later than the path
@@ -357,6 +359,72 @@ def in_scope(rel: str, fm: dict, spec: dict) -> bool:
 
 # -- path ----------------------------------------------------------------------
 
+def strongly_connected(edges: dict[str, set[str]]) -> list[list[str]]:
+    """Tarjan's SCCs, iterative. `edges[p]` are the nodes p points to (its prerequisites)."""
+    index: dict[str, int] = {}
+    low: dict[str, int] = {}
+    on_stack: set[str] = set()
+    stack: list[str] = []
+    comps: list[list[str]] = []
+    counter = 0
+    for root in sorted(edges):
+        if root in index:
+            continue
+        index[root] = low[root] = counter
+        counter += 1
+        stack.append(root)
+        on_stack.add(root)
+        work = [(root, iter(sorted(edges[root])))]
+        while work:
+            node, children = work[-1]
+            pushed = False
+            for child in children:
+                if child not in index:
+                    index[child] = low[child] = counter
+                    counter += 1
+                    stack.append(child)
+                    on_stack.add(child)
+                    work.append((child, iter(sorted(edges.get(child, ())))))
+                    pushed = True
+                    break
+                if child in on_stack:
+                    low[node] = min(low[node], index[child])
+            if pushed:
+                continue
+            work.pop()
+            if low[node] == index[node]:
+                comp = []
+                while True:
+                    member = stack.pop()
+                    on_stack.discard(member)
+                    comp.append(member)
+                    if member == node:
+                        break
+                comps.append(comp)
+            if work:
+                parent = work[-1][0]
+                low[parent] = min(low[parent], low[node])
+    return comps
+
+
+def cycle_break(prereqs: dict[str, set[str]], remaining: set[str]) -> str:
+    """The step that breaks the cycle: the smallest path inside a sink component.
+
+    A sink strongly connected component is one whose steps wait only on steps of
+    the same component, so every one of them is placeable. A step that merely
+    waits on a cycle is not in it and is never picked: breaking the cycle means
+    picking a member, which leaves that waiter after its own prerequisite.
+    """
+    sub = {p: prereqs[p] & remaining for p in remaining}
+    comps = strongly_connected(sub)
+    comp_of = {p: i for i, comp in enumerate(comps) for p in comp}
+    sink = {
+        i for i, comp in enumerate(comps)
+        if all(comp_of[q] == i for p in comp for q in sub[p])
+    }
+    return min((p for p in remaining if comp_of[p] in sink), key=lambda p: p)
+
+
 def order_steps(prereqs: dict[str, set[str]]) -> list[tuple[str, bool, list[str]]]:
     """Topological order with the documented tie and cycle rules."""
     placed: list[tuple[str, bool, list[str]]] = []
@@ -367,7 +435,7 @@ def order_steps(prereqs: dict[str, set[str]]) -> list[tuple[str, bool, list[str]
         if ready:
             pick, cycle, deferred = ready[0], False, []
         else:
-            pick = min(remaining, key=lambda p: (len(prereqs[p] - done), p))
+            pick = cycle_break(prereqs, remaining)
             cycle, deferred = True, sorted(prereqs[pick] - done)
         placed.append((pick, cycle, deferred))
         done.add(pick)
