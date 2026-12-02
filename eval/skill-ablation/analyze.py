@@ -16,6 +16,11 @@ HERE = Path(__file__).resolve().parent
 CH = "M"  # challenger arm, set by --challenger
 MARGIN = 0.05
 ESSENTIAL = 0.20
+# same aliases as run.py, spelled as the results directory (run.py replaces / and : with -)
+MODEL_ALIASES = {
+    "small": "ollama-cloud-deepseek-v4.1-flash-1017",
+    "large": "ollama-cloud-glm-5.3",
+}
 
 # Documented exclusions (applied unless --raw). Each is a measurement defect, not a result.
 EXCLUDE_TASKS = {
@@ -128,7 +133,8 @@ def verdict(runs):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="claude-sonnet-5-5")
+    ap.add_argument("--model", default="small",
+                    help="small|large, or an existing results/<dir> name (small=deepseek flash, large=glm-5.3)")
     ap.add_argument("--results", default=str(HERE / "results"))
     ap.add_argument("--out", default=str(HERE / "REPORT.md"))
     ap.add_argument("--raw", action="store_true", help="no exclusions")
@@ -136,10 +142,11 @@ def main():
     a = ap.parse_args()
     global CH
     CH = a.challenger
-    runs = load(Path(a.results), a.model, a.raw)
+    model = MODEL_ALIASES.get(a.model, a.model)
+    runs = load(Path(a.results), model, a.raw)
     invalid = [r for r in runs if not r["valid"]]
     good = [r for r in runs if r["valid"]]
-    L = [f"# Skill-ablation pilot report ({a.model})", "",
+    L = [f"# Skill-ablation pilot report ({a.model} = {model})", "",
          f"Runs: {len(runs)} total, {len(invalid)} invalid (non-ok status or checker error; excluded from rates).",
          f"Cost: ${sum(r['cost_usd'] for r in runs):.2f}. Pass = all critical checks ok. Margin {MARGIN}, essential delta {ESSENTIAL}.", ""]
     skills = sorted({r["skill"] for r in good})

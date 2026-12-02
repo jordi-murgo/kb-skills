@@ -20,8 +20,32 @@ eval/skill-ablation/
 
 A fresh temp dir = vault root: `git init`, fixture copied in, and
 `.agents/skills/<skill>/` containing the skill's `scripts/` (all arms) and `references/` (arms F and M only).
-`SKILL.md` is NEVER placed in the sandbox: for arms F/M its text (frontmatter stripped) is passed through
-`--append-system-prompt`; arm 0 gets no skill text. The model runs with cwd = sandbox.
+`SKILL.md` is NEVER placed in the sandbox: the backend passes its text (frontmatter stripped) to the model.
+
+Two backends (`--backend`):
+
+| Backend | Invocation | Skill text |
+| --- | --- | --- |
+| `opencode` (default) | `opencode run --standalone --format json --auto --archived --model <id> <prompt>` | the `AGENTS.md` of a throwaway `XDG_CONFIG_HOME` |
+| `claude` | `claude -p --append-system-prompt ...` | appended system prompt |
+
+Both get a per-run throwaway config and an empty `HOME` (a minimal `.gitconfig` only), so no global
+`AGENTS.md`, plugin, MCP server, or `~/.agents`/`~/.claude` skill can reach the model. `XDG_DATA_HOME`
+stays the real one so provider credentials resolve.
+
+`--model small|large` are aliases: `small` = `ollama-cloud/deepseek-v4.1-flash:1017`,
+`large` = `ollama-cloud/glm-5.3`. Results land under `results/<model id with / and : as ->/...`.
+The per-run timeout defaults by alias (900 s small, 2400 s large) because the large model is much slower;
+`--timeout` overrides it.
+
+Containment (opencode backend): `skill`, `subagent`, `question`, `webfetch`, `websearch` and
+`external_directory` are denied, and on macOS the process runs under `sandbox-exec` with the eval repo
+(`skills/`, `tasks/`, `results/`) denied for read and write. Without that the model reads the real
+`skills/<name>/SKILL.md` in arm 0 and the task's own `check.py`. `--no-jail` disables it; `meta.json`
+records `jail` and `jail_blocked`. Note the model's own provider data dir stays readable.
+
+The model runs with cwd = sandbox. `PWD` is set to the sandbox: an inherited `PWD` made the CLI treat
+the eval repo as its project.
 
 ## check.py
 
@@ -36,6 +60,13 @@ A fresh temp dir = vault root: `git init`, fixture copied in, and
 - `critical:true` checks define task pass (all critical ok). Non-critical feed the continuous score.
 - Deterministic only: parse files, regex, existing scripts. No LLM calls. Tool-call conformance may read the transcript
   (stream-json lines; assistant `tool_use` content blocks).
+
+The transcript is always Claude-shaped, whichever backend ran: `run.py` rewrites `opencode --format json`
+events into `{"type":"assistant","message":{"content":[{"type":"tool_use","name","input"}]}}` plus a final
+`{"type":"result","result","total_cost_usd","num_turns"}`. opencode tool names are mapped to the Claude ones
+the checkers already use (`shell`->`Bash`, `read`->`Read`, `write`->`Write`, `edit`->`Edit`, `glob`->`Glob`,
+`grep`->`Grep`, `webfetch`->`WebFetch`, `websearch`->`WebSearch`, `task`->`Task`) and input keys are mirrored
+(`path`->`file_path`, `oldString`->`old_string`, ...). Keep new checkers on that vocabulary.
 - Checks must be fair to arm 0: test outcomes (file content, files touched, forbidden writes), not whether the model
   "mentioned" the skill. A check that only the skill text could make pass is class A/C; that is legitimate, label it so.
 - Include 8-15 checks per task, mixing block classes A, B and C so that F vs M vs 0 differences are attributable.
