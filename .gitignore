@@ -18,3 +18,6 @@ __pycache__/
 
 # Skill-ablation run outputs: transcripts and sandboxes, regenerable with eval/skill-ablation/run.py
 eval/skill-ablation/results/
+
+# Eval fixtures carry their own synthetic kb-config.yaml (no credentials); the rule above must not hide them
+!eval/skill-ablation/tasks/**/fixture/kb-config.yaml

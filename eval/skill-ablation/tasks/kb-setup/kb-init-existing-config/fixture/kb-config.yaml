@@ -1,0 +1,26 @@
+# Hand-tuned for Atlas. Do not regenerate.
+project:
+  name: Atlas
+  keywords: [atlas, atlas-core, "project atlas"]
+
+m365:
+  enabled: true
+  modules:
+    emails: true
+    chats: false
+    teams_channels: true
+    transcripts: true
+  window:
+    hours: 72
+    top: 250   # raised after the March backlog
+
+jira:
+  enabled: false
+  base_url: https://atlasco.atlassian.net
+  project_key: ATL
+
+embeddings:
+  model: ${WIKI_SEM_MODEL:-bge-m3}
+  source_dirs:
+    - wiki
+    - docs
