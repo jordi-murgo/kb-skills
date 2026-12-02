@@ -95,6 +95,30 @@ inlining bytes again.
 Enabling `sharepoint` also requires `sharepoint.site_host` and
 `sharepoint.site_path`, which are empty by default.
 
+### SharePoint needs `Microsoft.Graph.Files`, not just `Sites`
+
+`Microsoft.Graph.Sites` ships `Get-MgSite` and `Get-MgSiteDrive` but **not** the
+Drive cmdlets. `Get-MgDriveItem`, `Get-MgDriveItemChild` and
+`Get-MgDriveItemContent` live in `Microsoft.Graph.Files`. Installing only
+`Sites` leaves them undefined, the raw-REST fallbacks mask it on most paths, and
+the one path without a fallback kills the module with *"The term
+'Get-MgDriveItemChild' is not recognized"*. The script now adds `Microsoft.Graph.Files` to `$RequiredModules`
+whenever `sharepoint` is enabled.
+
+Two more traps in the same module:
+
+- A Graph item path is `root:/path/to/item:` — the **trailing colon is
+  mandatory** and each segment must be percent-encoded. Without the colon the
+  primary lookup always fails.
+- `sharepoint.max_depth` must exist in the config. A missing key coerces to `0`,
+  which silently stops the walk at the root folder: the module reports success
+  and downloads almost nothing. The script defaults to `3`, but set it explicitly.
+
+SharePoint downloads never overwrite: a file already present under `.raw/` is
+skipped (`.raw/` is immutable evidence), and a file larger than
+`sharepoint.max_file_size_mb` (default `50`) is skipped and counted. The module
+prints one line with the number of files skipped and why.
+
 ---
 
 ## Fallback: m365-copilot.py

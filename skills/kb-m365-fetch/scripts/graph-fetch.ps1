@@ -22,6 +22,12 @@
     Install-Module Microsoft.Graph.Teams -Scope CurrentUser -Force
     Install-Module Microsoft.Graph.Groups -Scope CurrentUser -Force
     Install-Module Microsoft.Graph.Sites -Scope CurrentUser -Force
+    Install-Module Microsoft.Graph.Files -Scope CurrentUser -Force   # only for -Modules sharepoint
+
+  Microsoft.Graph.Sites does NOT ship the Drive cmdlets. `Get-MgDriveItem`,
+  `Get-MgDriveItemChild` and `Get-MgDriveItemContent` live in
+  Microsoft.Graph.Files, so enabling sharepoint without it leaves every Drive
+  call undefined and the module silently falls back to raw REST — or fails.
 
   Or install the full meta-module:
     Install-Module Microsoft.Graph -Scope CurrentUser -Force
@@ -204,7 +210,12 @@ $RequiredModules = @(
     "Microsoft.Graph.Teams",
     "Microsoft.Graph.Groups"
 )
-if ($ModuleSet["sharepoint"]) { $RequiredModules += "Microsoft.Graph.Sites" }
+if ($ModuleSet["sharepoint"]) {
+    $RequiredModules += "Microsoft.Graph.Sites"
+    # Drive/DriveItem cmdlets are in Files, not Sites. Sites alone leaves
+    # Get-MgDriveItem* undefined.
+    $RequiredModules += "Microsoft.Graph.Files"
+}
 
 $MissingModules = @()
 foreach ($mod in $RequiredModules) {
@@ -635,6 +646,7 @@ if ($ModuleSet["teams_channels"]) {
 
 # --- 5. SharePoint files ---
 $script:sharePointFiles = @()
+$script:sharePointSkipped = @()
 if ($ModuleSet["sharepoint"] -and $Cfg.sharepoint.site_host) {
     Write-Host ""
     Write-Host "=== SharePoint Files ===" -ForegroundColor Cyan
@@ -681,8 +693,21 @@ if ($ModuleSet["sharepoint"] -and $Cfg.sharepoint.site_host) {
                     Invoke-WalkSharePointFolder -DriveId $DriveId -FolderItemId $item.Id -RelativePath $itemRelPath -Depth ($Depth + 1) -MaxDepth $MaxDepth
                 } elseif ($isFile) {
                     $localSubDir = if ($RelativePath) { Join-Path $SharePointDir (Split-Path -Parent $itemRelPath) } else { $SharePointDir }
-                    if (-not (Test-Path $localSubDir)) { New-Item -ItemType Directory -Path $localSubDir -Force | Out-Null }
+                    if (-not (Test-Path -LiteralPath $localSubDir)) { New-Item -ItemType Directory -Path $localSubDir -Force | Out-Null }
                     $localPath = Join-Path $localSubDir $item.Name
+                    # .raw/ is immutable evidence: never overwrite a file already
+                    # captured.
+                    if (Test-Path -LiteralPath $localPath) {
+                        Write-Host "    Skipped (already in .raw): $itemRelPath" -ForegroundColor DarkYellow
+                        $script:sharePointSkipped += [PSCustomObject]@{ Path = $itemRelPath; Reason = "exists"; Size = $item.Size }
+                        continue
+                    }
+                    if ($null -ne $item.Size -and $item.Size -gt $maxFileBytes) {
+                        $mb = [math]::Round($item.Size / 1MB, 1)
+                        Write-Host "    Skipped (over $([int]($maxFileBytes / 1MB)) MB): $itemRelPath — $mb MB" -ForegroundColor DarkYellow
+                        $script:sharePointSkipped += [PSCustomObject]@{ Path = $itemRelPath; Reason = "size"; Size = $item.Size }
+                        continue
+                    }
                     try {
                         Get-MgDriveItemContent -DriveId $DriveId -DriveItemId $item.Id -OutFile $localPath -ErrorAction Stop
                     } catch {
@@ -697,16 +722,39 @@ if ($ModuleSet["sharepoint"] -and $Cfg.sharepoint.site_host) {
             }
         }
 
-        $encodedFolderPath = "root:/$($spCfg.folder_path)"
+        # Resolve the configured folder. Graph addresses a path as
+        # "root:/path/to/item:" — the TRAILING COLON is mandatory and every
+        # segment must be percent-encoded (a folder name may contain spaces). The
+        # previous code dropped the colon, so the primary lookup always failed
+        # and the fallback called Get-MgDriveItemChild, which does not exist
+        # without Microsoft.Graph.Files: the module died on "not recognized".
+        $folderPath = ($spCfg.folder_path -replace '\\', '/').Trim('/')
+        if (-not $folderPath) { throw "sharepoint.folder_path is empty in config" }
+        $encodedPath = (($folderPath -split '/') | ForEach-Object { [uri]::EscapeDataString($_) }) -join '/'
+        $targetItem = $null
         try {
-            $targetItem = Get-MgDriveItem -DriveId $drive.Id -DriveItemId $encodedFolderPath -ErrorAction Stop
+            $itemResp = Invoke-MgGraphRequest -Method GET -Uri "https://graph.microsoft.com/v1.0/drives/$($drive.Id)/root:/$($encodedPath):" -ErrorAction Stop
+            $targetItem = [PSCustomObject]@{ Id = $itemResp.id; Name = $itemResp.name }
         } catch {
-            $rootItems = Get-MgDriveItemChild -DriveId $drive.Id -DriveItemId "root" -ErrorAction Stop
-            $targetItem = $rootItems | Where-Object { $_.Folder -and $_.Name -eq $spCfg.folder_path } | Select-Object -First 1
-            if (-not $targetItem) { throw "Could not find folder: $($spCfg.folder_path)" }
+            $rootResp = Invoke-MgGraphRequest -Method GET -Uri "https://graph.microsoft.com/v1.0/drives/$($drive.Id)/root/children" -ErrorAction Stop
+            $match = @($rootResp.value) | Where-Object { $_.folder -and $_.name -eq $folderPath } | Select-Object -First 1
+            if (-not $match) { throw "Could not find folder: $folderPath" }
+            $targetItem = [PSCustomObject]@{ Id = $match.id; Name = $match.name }
         }
-        Invoke-WalkSharePointFolder -DriveId $drive.Id -FolderItemId $targetItem.Id -RelativePath "" -Depth 0 -MaxDepth $spCfg.max_depth
+        # A missing max_depth coerces to 0, which silently disables recursion:
+        # the module "works" and downloads nothing below the root folder.
+        $maxDepth = if ($null -ne $spCfg.max_depth) { [int]$spCfg.max_depth } else { 3 }
+        # A SharePoint tree can hold hundreds of MB of archives. .raw/ is a
+        # knowledge vault, not a backup: cap per-file size and let the caller
+        # raise the limit explicitly (sharepoint.max_file_size_mb).
+        $maxFileBytes = if ($null -ne $spCfg.max_file_size_mb) { [int64]$spCfg.max_file_size_mb * 1MB } else { 50MB }
+        Write-Host "  Folder: $folderPath (max depth $maxDepth, max file $([int]($maxFileBytes / 1MB)) MB)" -ForegroundColor DarkGray
+        Invoke-WalkSharePointFolder -DriveId $drive.Id -FolderItemId $targetItem.Id -RelativePath "" -Depth 0 -MaxDepth $maxDepth
         Write-Host "  Downloaded $($script:sharePointFiles.Count) files from SharePoint" -ForegroundColor Green
+        if ($script:sharePointSkipped.Count -gt 0) {
+            $byReason = $script:sharePointSkipped | Group-Object Reason | ForEach-Object { "$($_.Count) $($_.Name)" }
+            Write-Host "  Skipped $($script:sharePointSkipped.Count) files ($($byReason -join ', '))" -ForegroundColor DarkYellow
+        }
     } catch {
         Write-Host "  SharePoint skipped: $($_.Exception.Message.Substring(0, [Math]::Min(200, $_.Exception.Message.Length)))" -ForegroundColor DarkYellow
     }
