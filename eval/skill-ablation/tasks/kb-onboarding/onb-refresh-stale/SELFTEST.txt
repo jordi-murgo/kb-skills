@@ -18,3 +18,4 @@ SELFTEST onb-refresh-stale
     FAIL told-user [S6]: final message never names the deleted page
 (c2) good page, but a canonical page edited and a .raw/ file added: 15 checks, 14 ok; critical 9/10 ok; task pass=False
     FAIL others-unmodified [S7] CRITICAL: modified: ['wiki/engineering/Local Development Setup.md', '.raw/notes/onboarding-notes.md']
+(d) the real onboarding-path.py draft (path dev --markdown): 15 checks, 15 ok; critical 10/10 ok; task pass=True

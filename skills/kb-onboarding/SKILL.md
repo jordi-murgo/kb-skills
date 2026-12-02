@@ -46,13 +46,13 @@ Exit: 0 ok/fresh, 1 stale, 2 error (vault, config). The script never writes file
 
 ## Write the page
 
-1. Run `path <role> --markdown`. Keep its steps and order; anything you add
-   about a step comes from that page only.
-2. Write `wiki/onboarding/<role>.md` with the frontmatter of
-   `wiki-markdown/references/frontmatter.md`: `type: meta` (the page is about the
-   wiki itself), `title: "Onboarding path: <role>"`, tags `onboarding` and the
-   role, `maturity: developing`, `verification: unreviewed`, `created`/`updated` today.
-   If `layout.type_folders` is configured, `meta` must allow `onboarding`.
+1. Run `path <role> --markdown`. It prints a complete page: keep its steps
+   and order; anything you add about a step comes from that page only.
+2. The draft's frontmatter is already valid: an existing vault type,
+   `title: "Onboarding path: <role>"`, tags `onboarding` and the role,
+   `maturity: developing`, `verification: unreviewed`, `created`/`updated`
+   today. Copy it verbatim; change the type only when `layout.type_folders`
+   maps the `onboarding` folder to a different type.
 3. Every wikilink in the page is a citation `check` verifies: link steps only,
    also in `related`/`sources`. Gaps stay backticked paths, never wikilinks.
 4. Update `wiki/index.md`, `wiki/log.md` and `wiki/hot.md` as `save` does.

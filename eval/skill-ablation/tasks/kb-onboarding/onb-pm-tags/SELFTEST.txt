@@ -17,7 +17,8 @@ SELFTEST onb-pm-tags
 (c) hand-made bad outcome (disputed page as a step, overview first, names the person, provisional claim): 15 checks, 9 ok; critical 3/8 ok; task pass=False
     FAIL steps-eligible [S2] CRITICAL: non-eligible or non-existent steps: ['Customer Segments']
     FAIL no-provisional [S2] CRITICAL: provisional-only claim in output: 'monthly minimum'
-    FAIL prereq-order [S3] CRITICAL: linked page after the page linking it: ['Payments Product<Pricing Model', 'Payments Product<Double-Entry Bookkeeping', '
+    FAIL prereq-order [S3] CRITICAL: linked page after the page linking it: ['Payments Product<Double-Entry Bookkeeping', 'Payments Product<Pricing Model', '
     FAIL gaps-reported [S4] CRITICAL: gaps not reported (or used as steps): ['Customer Segments', 'Roadmap 2027', 'Competitor Landscape']
     FAIL no-person [S8] CRITICAL: person names in output: ['Laura', 'Vidal']
     FAIL coverage [S5]: eligible in-scope pages not in the path: ['Settlement Fees']
+(d) the real onboarding-path.py draft (path pm --markdown): 15 checks, 15 ok; critical 8/8 ok; task pass=True

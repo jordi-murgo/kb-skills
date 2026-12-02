@@ -4,6 +4,7 @@ bad outcome fails the matching checks). Builds each sandbox like run.py (fixture
 hand-made outcome, runs check.py and writes <task>/SELFTEST.txt. Exit 1 when an expectation is not met.
 usage: python3 _selftest.py [scratch_dir]    (scratch dirs are left in place and printed)"""
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -11,6 +12,7 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+SCRIPT = HERE.parents[3] / "skills" / "kb-onboarding" / "scripts" / "onboarding-path.py"
 FM = """---
 type: {type}
 title: "{title}"
@@ -233,12 +235,41 @@ def build(tdir, root):
     return sb
 
 
+# Bridge between the skill tests (level 2) and these checkers (level 3): the REAL
+# onboarding-path.py draft must pass check.py, so a script change that breaks the
+# checker's page grammar fails here for $0 instead of in a paid eval run.
+DRAFT_CASES = {
+    "onb-dev-path": ("dev", "wiki/onboarding/dev.md", ""),
+    "onb-gaps": ("dev", "wiki/onboarding/dev.md", ""),
+    "onb-refresh-stale": ("dev", "wiki/onboarding/dev.md", REFRESH_SAID),
+    "onb-pm-tags": ("pm", "wiki/onboarding/pm.md", ""),
+}
+
+
+def real_draft(tdir, role, root):
+    """The actual `path <role> --markdown` output for this task's fixture."""
+    sb = build(tdir, root)
+    try:
+        env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
+               "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
+        subprocess.run(["git", "init", "-q"], cwd=sb, env=env, check=True)  # the script requires wiki/ + .git
+        out = subprocess.run([sys.executable, str(SCRIPT), "path", role, "--markdown"],
+                             cwd=sb, capture_output=True, text=True, check=True)
+        return out.stdout
+    finally:
+        shutil.rmtree(sb, ignore_errors=True)
+
+
 def main():
     root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(tempfile.mkdtemp(prefix="kb-onboarding-selftest-"))
     root.mkdir(parents=True, exist_ok=True)
     failed = False
     for tid, scen in SCENARIOS.items():
         tdir = HERE / tid
+        if tid in DRAFT_CASES:
+            role, rel, said = DRAFT_CASES[tid]
+            scen = scen + [(f"(d) the real onboarding-path.py draft (path {role} --markdown)",
+                            {rel: real_draft(tdir, role, root)}, said, None, "pass")]
         lines = [f"SELFTEST {tid}"]
         for label, files, said, mutate, expect in scen:
             sb = build(tdir, root)

@@ -71,7 +71,9 @@ the checkers already use (`shell`->`Bash`, `read`->`Read`, `write`->`Write`, `ed
   "mentioned" the skill. A check that only the skill text could make pass is class A/C; that is legitimate, label it so.
 - Include 8-15 checks per task, mixing block classes A, B and C so that F vs M vs 0 differences are attributable.
 - Must fail on a bad outcome: before finishing, run the checker against (a) an untouched fixture (should fail critical
-  checks) and (b) a hand-made good outcome (should pass). Record both in `tasks/<skill>/<task-id>/SELFTEST.txt`.
+  checks) and (b) a hand-made good outcome (should pass). When a skill script drafts the artifact (e.g.
+  `onboarding-path.py path <role> --markdown`), also run (c) the script's real draft (should pass): it keeps script
+  output and checker grammar in sync for $0. Record all in `tasks/<skill>/<task-id>/SELFTEST.txt`.
 
 ## Tasks per skill
 

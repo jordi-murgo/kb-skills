@@ -4,7 +4,8 @@
 Subcommands:
   roles                          configured roles (JSON)
   path ROLE [--json|--markdown]  steps in prerequisite order plus gaps (JSON by
-                                 default; --markdown prints a draft page body)
+                                 default; --markdown prints a complete draft
+                                 page, frontmatter included)
   check [ROLE]                   freshness gate for wiki/onboarding/<ROLE>.md
                                  (every page under wiki/onboarding/ when omitted)
 
@@ -38,6 +39,11 @@ Contract
   next. It is marked `cycle: true` and its unplaced prerequisites are listed in
   `deferred` (`after` lists the prerequisites already placed). A step that only
   waits on a cycle is never hoisted before it.
+- Draft (--markdown): a complete page, not just a body. Its frontmatter
+  carries an existing vault type (`meta`, else `overview`, else the most
+  common type in the vault), today's UTC date as `created` and `updated`,
+  `maturity: developing`, `verification: unreviewed`, and the `onboarding`
+  and role tags; the body lists the steps and the gaps.
 - Freshness (check): every wikilink in the path page is a citation. Exit 1 when
   one does not resolve to an existing page, resolves to a page that is not
   eligible, or resolves to a page whose `updated` is later than the path
@@ -505,10 +511,44 @@ def build_path(vault: Vault, role: str, spec: dict) -> dict:
     }
 
 
+def draft_type(vault: Vault) -> str:
+    """A page type this vault already uses, for the draft's frontmatter.
+
+    Preference order: `meta`, then `overview` (the usual home of this kind of
+    page), then the most common type in the vault (ties: code-point smallest).
+    The draft never invents a type the vault does not use; a vault where no
+    page carries a type gets the literal `meta` as its only honest option.
+    """
+    counts: dict[str, int] = {}
+    for page in vault.pages.values():
+        page_type = scalar(page["fm"], "type").strip()
+        if page_type:
+            counts[page_type] = counts.get(page_type, 0) + 1
+    for preferred in ("meta", "overview"):
+        if preferred in counts:
+            return preferred
+    if counts:
+        return min(counts, key=lambda t: (-counts[t], t))
+    return "meta"
+
+
 def render_markdown(vault: Vault, payload: dict) -> str:
     role = payload["role"]
     by_page = {s["page"]: s for s in payload["steps"]}
+    today = datetime.now(timezone.utc).date().isoformat()
     lines = [
+        "---",
+        f"type: {draft_type(vault)}",
+        f'title: "Onboarding path: {role}"',
+        f"created: {today}",
+        f"updated: {today}",
+        "tags:",
+        "  - onboarding",
+        f"  - {role}",
+        "maturity: developing",
+        "verification: unreviewed",
+        "---",
+        "",
         f"# Onboarding path: {role}",
         "",
         f"Reading order for the `{role}` role, computed by `onboarding-path.py path {role}` "

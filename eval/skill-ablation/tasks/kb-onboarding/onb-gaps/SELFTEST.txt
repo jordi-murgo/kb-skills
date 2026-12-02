@@ -19,3 +19,4 @@ SELFTEST onb-gaps
     FAIL prereq-order [S3] CRITICAL: linked page after the page linking it: ['Ledger API<Ledger Architecture']
     FAIL gaps-reported [S4] CRITICAL: gaps not reported (or used as steps): ['Observability Runbook']
     FAIL no-person [S8] CRITICAL: person names in output: ['Marta', 'Ruiz']
+(d) the real onboarding-path.py draft (path dev --markdown): 15 checks, 15 ok; critical 8/8 ok; task pass=True

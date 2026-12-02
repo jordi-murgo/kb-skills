@@ -12,6 +12,7 @@ Objective: a skill that builds onboarding paths for new team members from the va
 - S8 No personal data: the path names roles and pages, never people.
 - S9 Repo conventions: stdlib only (PyYAML only to read kb-config.yaml, with the install hint), cwd-first root walk for `wiki/` + `.git` rejecting `wiki/SKILL.md`, terse SKILL.md (~3 KB) with commands, contract and rules and no generic writing method, valid `allowed-tools`, README row, example config section, schema reference row.
 - S10 Measured from day one: eval tasks comparing arm 0 (no skill text) with arm F (skill text); the skill stays only if F beats 0 on the outcomes it claims.
+- S11 (L9) The `--markdown` draft is a complete page: frontmatter with an existing vault type (`meta`, else `overview`, else the most common), today's UTC `created`/`updated`, tags `onboarding` + role, `maturity: developing`, `verification: unreviewed`. The agent copies it verbatim; `layout.type_folders` may override the type. And the kb-onboarding checkers self-test gains case (d): the real script draft must pass `check.py` for every task ($0 bridge between script tests and checker grammar).
 
 ## Tasks
 - T1 feature doc + contract (inline) - done
@@ -21,6 +22,7 @@ Objective: a skill that builds onboarding paths for new team members from the va
 - T5 commits, report; init-project.py does not know `onboarding` (drift decision still pending, not handled here)
 - T6 (inline) fix S3 cycle rule: break cycles by sink SCC, never hoist a waiter; RED test first, differential against HEAD - done (tests 25/25)
 - T7 (inline) re-measure kb-onboarding on the opencode backend (small model) - done: 40/40 valid, 0 = 14/20, F = 20/20
+- T8 (inline, commits 56fdfe4 + 3ec40cd) S11: frontmatter draft + selftest case (d) - done (27/27 skill tests, 61/61 repo, 18/18 selftest scenarios)
 
 ## Log
 - L1 (2026-12-02): "y si creamos un skill kb-onboarding para crear caminos para onboarding de nuevos miembros de un equipo. como lo ves?"
@@ -36,4 +38,5 @@ Objective: a skill that builds onboarding paths for new team members from the va
   (4) `SKILL.md` is 3.508 B (~850 tokens vs an 18.000 B budget); arm F is already 42% cheaper and 3.5 turns faster than arm 0 with 20/20 — slimming risks the load-bearing critical rules (.raw/ never cited, only index/log/hot touched) for ~250 tokens.
   (5) `analyze.py` `verdict()` returns "incomplete" without arms F and 0, and arm F reads `HEAD:skills/kb-onboarding/SKILL.md`, which still has the old cycle rule until commit — so "delete baseline, run 0 N" was un-analyzable and destroyed the comparison.
 - L8 decision: adopt the reviewed alternative — commit the sink-SCC fix and the opencode backend now; no SKILL.md slimming and no re-measure now (the data already answers: essential, cheaper, 20/20). If the script is touched later, emit the full frontmatter from `path --markdown` (reaches 100% of runs; kills `type: onboarding` at the root) and add to `_selftest.py` one case per task piping the real `--markdown` output through `check.py` (closes the level-2/3 bridge; $0). Any future N re-measure: after the fix commit, separate `--out`, `--arms 0 F N`, `analyze.py --challenger N`, baseline kept.
+- L9 (2026-12-02): "dale, commit, y arranca la implementación" — commits 56fdfe4 (cycle fix) and 3ec40cd (opencode backend) landed on feat/kb-onboarding; implementation started: S11 frontmatter draft + selftest bridge, per the reviewed plan (L8).
 - Engram mirror: pending (memory tools unavailable this session).

@@ -16,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "onboarding-path.py"
@@ -265,6 +266,53 @@ class GapTest(VaultCase):
         self.assertEqual(links, {"a"})
         self.assertIn("concepts/b.md", draft.stdout)
         self.assertIn("Nope", draft.stdout)
+
+
+class DraftTest(VaultCase):
+    """--markdown prints a complete page: frontmatter an agent can copy verbatim."""
+
+    @staticmethod
+    def frontmatter_of(text):
+        m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+        if not m:
+            raise AssertionError("draft carries no frontmatter")
+        fm = {}
+        for line in m.group(1).splitlines():
+            if ":" in line and not line.startswith((" ", "-")):
+                key, _, value = line.partition(":")
+                fm[key.strip()] = value.strip()
+        return fm, text[m.end():]
+
+    def page_of_type(self, rel, type_):
+        path = self.vault / "wiki" / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            f"---\ntype: {type_}\ntitle: \"{path.stem}\"\ncreated: 2026-10-01\n"
+            "updated: 2026-11-01\ntags:\n  - dev\nmaturity: mature\n"
+            "verification: supported\n---\n", encoding="utf-8")
+
+    def test_draft_carries_valid_frontmatter(self):
+        self.page("concepts/a.md")
+        self.page_of_type("meta/conventions.md", "meta")
+        draft = self.run_script("path", "dev", "--markdown")
+        self.assertEqual(draft.returncode, 0, draft.stderr)
+        fm, body = self.frontmatter_of(draft.stdout)
+        today = datetime.now(timezone.utc).date().isoformat()
+        self.assertEqual(fm["type"], "meta")
+        self.assertEqual(fm["title"], '"Onboarding path: dev"')
+        self.assertEqual((fm["created"], fm["updated"]), (today, today))
+        self.assertEqual(fm["maturity"], "developing")
+        self.assertEqual(fm["verification"], "unreviewed")
+        self.assertIn("  - onboarding\n  - dev\n", draft.stdout)
+        self.assertTrue(body.lstrip("\n").startswith("# Onboarding path: dev"))
+        self.assertEqual(draft.stdout, self.run_script("path", "dev", "--markdown").stdout,
+                         "draft must be deterministic")
+
+    def test_draft_type_never_invented(self):
+        self.page("concepts/a.md")  # only 'concept' pages exist: fall back to it
+        draft = self.run_script("path", "dev", "--markdown")
+        fm, _ = self.frontmatter_of(draft.stdout)
+        self.assertEqual(fm["type"], "concept")
 
 
 class RoleConfigTest(VaultCase):

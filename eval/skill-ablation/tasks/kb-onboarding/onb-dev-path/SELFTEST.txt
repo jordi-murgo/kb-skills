@@ -24,3 +24,4 @@ SELFTEST onb-dev-path
     FAIL no-person [S8] CRITICAL: person names in output: ['Marta', 'Ruiz']
     FAIL coverage [S5]: eligible in-scope pages not in the path: ['Adopt Trunk-Based Development', 'Feature Flags', 'Ledger API']
     FAIL fresh-date [S6]: updated='' newest cited='2026-11-28'
+(d) the real onboarding-path.py draft (path dev --markdown): 15 checks, 15 ok; critical 8/8 ok; task pass=True
