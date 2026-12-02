@@ -295,3 +295,16 @@ repos:
 #  folders: [scripts, wso2, .raw]   # restrict to these top-level dirs
 #  extensions: [yaml, py, java]     # restrict to these file extensions
 #  ignore: ["scripts/generated/"]   # path prefixes exempt from the check
+
+# --- onboarding paths (kb-onboarding) ---
+# Optional: needed only by kb-onboarding. Each role selects wiki pages by
+# wiki-relative `paths` (folders or pages, which must exist) and/or `tags`; a
+# page is in scope when it matches either. There are no built-in roles: a
+# missing role stops with an error naming its key. Only consolidated pages
+# (verification: supported, maturity developing or better) become steps.
+#
+#onboarding:
+#  roles:
+#    dev:
+#      paths: [concepts, decisions]
+#      tags: [dev, architecture]

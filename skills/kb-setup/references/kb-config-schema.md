@@ -12,6 +12,7 @@ The canonical top-level sections are:
 | `code_search` | `code-search` | Optional; independent code index |
 | `decisions` | `wiki-vetting` | Optional; defaults are local |
 | `repos` | `wiki-git-ingest` | Watching repositories |
+| `onboarding` | `kb-onboarding` | Building onboarding paths; no built-in roles |
 
 Use this shape; omit optional sections rather than inventing alternative keys:
 
@@ -78,12 +79,22 @@ decisions:
   endpoint: ${WIKI_OLLAMA_URL:-http://127.0.0.1:11434}
 
 repos: {}
+
+onboarding:
+  roles:
+    dev:
+      paths: [concepts, decisions]
+      tags: [dev, architecture]
 ```
 
 `embeddings.source_dirs` is a non-empty list of vault-relative directories.
 It defaults to `[wiki]`; add `.` only to explicitly index the vault root.
 Git-ignored Markdown is excluded and a missing configured directory makes
 `wiki-search build` fail.
+
+`onboarding.roles.<role>` takes `paths` (wiki-relative folders or pages, which
+must exist) and/or `tags`; a page is in scope when it matches either. A missing
+section, role or path makes `onboarding-path.py` stop with the key in the error.
 
 `code_search` indexes code and configuration, not Markdown by default. It
 accepts `source_dirs`, `extensions`, `model` and `endpoint`; model and endpoint

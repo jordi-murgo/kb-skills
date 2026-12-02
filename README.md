@@ -64,7 +64,7 @@ claim that more pages or a higher model score automatically mean better answers.
 
 ## Choose a skill
 
-The groups below cover all 24 root skills. Pick the job you need; the linked
+The groups below cover all 25 root skills. Pick the job you need; the linked
 `SKILL.md` is the detailed contract, including commands, prerequisites and
 limits. For the full configurable inventory, see
 [`kb-config.example.yaml`](kb-config.example.yaml).
@@ -102,6 +102,7 @@ limits. For the full configurable inventory, see
 | [`wiki-sync`](skills/wiki-sync/SKILL.md) | Reports pages that cite files changed in the *current* repo after the page date. | Check local file-linked claims after commits; review the diff before editing. |
 | [`wiki-git-ingest`](skills/wiki-git-ingest/SKILL.md) | Scans watched *upstream* repositories for new release/change claims. | Refresh dependency knowledge; vet interesting changes before canonical filing. |
 | [`wiki-fold`](skills/wiki-fold/SKILL.md) | Rolls older log entries into linked, extractive summaries. | Compress history without inventing facts; dry-run is the default. |
+| [`kb-onboarding`](skills/kb-onboarding/SKILL.md) | Computes a role's onboarding reading order from consolidated pages, prerequisites first, plus the gaps blocking it; gates the written path for freshness. | Onboard a new team member; it cites only supported pages and never lists people. |
 | [`wiki-issues`](skills/wiki-issues/SKILL.md) | Maintains a prioritized open-issues stack with checked IDs and format. | File a handoff or work the top issue; not a substitute for lint. |
 | [`kb-publish`](skills/kb-publish/SKILL.md) | Generates and pushes GitHub/GitLab Wiki pages; also exports a new-directory-only OKF bundle. | Lint and dry-run first, inspect, then explicitly authorize publication. |
 
@@ -167,6 +168,8 @@ kb-skills/
 ├── kb-jira-sync/            ← refresh raw Jira data
 │   └── scripts/
 ├── kb-m365-fetch/           ← pull corporate mail / Teams / SharePoint (Graph)
+│   └── scripts/
+├── kb-onboarding/           ← role reading paths from consolidated pages
 │   └── scripts/
 └── kb-gmail-fetch/          ← pull personal @gmail.com mail (gws, Gmail API)
     └── scripts/
@@ -428,7 +431,7 @@ second brain, based on Karpathy's LLMWiki pattern.
 | `obsidian-markdown` | `wiki-markdown/` | Renamed; documents wiki markdown conventions (wikilinks, callouts, frontmatter) |
 
 The `kb-*` skills (`kb-setup`, `kb-jira-sync`, `kb-m365-fetch`,
-`kb-gmail-fetch`, `kb-publish`) are original to this repo.
+`kb-gmail-fetch`, `kb-publish`, `kb-onboarding`) are original to this repo.
 
 `wiki-prose` is original to this repo; its method and checker adapt
 [Dodaios/ste80-humanizer](https://github.com/Dodaios/ste80-humanizer) (MIT)
