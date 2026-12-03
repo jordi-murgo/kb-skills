@@ -61,7 +61,23 @@ kb-skills repository (it refuses with exit 2). Paths below assume the skill is a
    wiki maintenance.`); details in
    [`references/project-instructions.md`](references/project-instructions.md).
 
-5. **Verify.** Exit 1 on any failure.
+5. **Check the toolchain and credentials.** Exit 1 when something enabled in
+   the config is missing. Never installs anything: it names the command and the
+   page.
+
+   ```bash
+   python3 .agents/skills/kb-setup/scripts/init-project.py doctor
+   python3 .agents/skills/kb-setup/scripts/init-project.py doctor --json
+   ```
+
+   Reports each tool (`pwsh`, `markit`, `gws`, `node`, `ollama`) as required by
+   the capabilities this vault enables, or optional; checks `ATLASSIAN_EMAIL` /
+   `ATLASSIAN_API_KEY` when `jira` is enabled, reading the process environment
+   then `.env.local` then `.env`. It prints whether a value is **set**, never the
+   value. Install commands and how to obtain each token:
+   [`references/tools-and-credentials.md`](references/tools-and-credentials.md).
+
+6. **Verify.** Exit 1 on any failure.
 
    ```bash
    python3 .agents/skills/kb-setup/scripts/init-project.py verify
@@ -82,9 +98,12 @@ kb-skills repository (it refuses with exit 2). Paths below assume the skill is a
 | `AGENTS.md has malformed kb-skills markers` | Fix the start/end comments by hand (exactly one each, in order), re-run. See [`references/project-instructions.md`](references/project-instructions.md) |
 | `.cache/` ignore rule or sentinel questions | [`references/cache-sentinel.md`](references/cache-sentinel.md) |
 | A lint gate looks wrong or passes vacuously | [`references/gate-verification.md`](references/gate-verification.md) |
+| `doctor` reports `MISS pwsh` / `markit` / `gws` | Install it: commands per tool in [`references/tools-and-credentials.md`](references/tools-and-credentials.md). Never let a script download its own toolchain. |
+| `doctor` reports `MISS ATLASSIAN_*` | Create the API token at <https://id.atlassian.com/manage-profile/security/api-tokens> and put both values in `.env.local` (steps in the same reference). |
 
 ## References (read only when the task needs them)
 
 - [`references/manual-layout-and-git.md`](references/manual-layout-and-git.md): the manual commands behind steps 4 (links, git tracking, naming).
 - [`references/lint-gates-and-pipelines.md`](references/lint-gates-and-pipelines.md): lint gates, `run-lint.py`, source pipelines, `twg`.
 - [`references/config-contract.md`](references/config-contract.md): the `kb-config.yaml` contract and rules, the AGENTS.md block, the manual checklist.
+- [`references/tools-and-credentials.md`](references/tools-and-credentials.md): every runtime the skills need, the install command for each, and how to obtain each token.

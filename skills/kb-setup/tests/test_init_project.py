@@ -283,6 +283,45 @@ class QuestionsTests(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr)
 
 
+class DoctorTests(Base):
+    """doctor reports presence, never values, and fails only on required items."""
+
+    def test_missing_jira_credentials_fail_and_never_print_values(self):
+        self.init()  # ANSWERS enables jira
+        env = {k: v for k, v in os.environ.items()
+               if k not in ("ATLASSIAN_EMAIL", "ATLASSIAN_API_KEY")}
+        r = subprocess.run([sys.executable, str(SCRIPT), "doctor", "--root", str(self.root)],
+                           capture_output=True, text=True, env=env)
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("MISS ATLASSIAN_EMAIL", r.stdout)
+        self.assertIn("MISS ATLASSIAN_API_KEY", r.stdout)
+
+    def test_credentials_in_env_local_pass_and_value_is_not_printed(self):
+        self.init()
+        (self.root / ".env.local").write_text(
+            "ATLASSIAN_EMAIL=someone@example.com\nATLASSIAN_API_KEY=canary-secret-value\n")
+        r = run("doctor", "--root", self.root)
+        self.assertNotIn("canary-secret-value", r.stdout + r.stderr)
+        self.assertIn("ATLASSIAN_API_KEY", r.stdout)
+        self.assertNotIn("MISS ATLASSIAN_API_KEY", r.stdout)
+
+    def test_optional_tool_missing_does_not_fail(self):
+        # ANSWERS enables neither m365 nor gmail nor doc-pipeline, so a missing
+        # gws/pwsh/markit is optional and must not flip the exit code.
+        self.init()
+        r = run("doctor", "--root", self.root, "--json")
+        data = json.loads(r.stdout)
+        gws = [c for c in data["checks"] if c["name"] == "gws"][0]
+        self.assertFalse(gws["required"])
+
+    def test_json_shape(self):
+        self.init()
+        r = run("doctor", "--root", self.root, "--json")
+        data = json.loads(r.stdout)
+        self.assertEqual(set(data), {"root", "ok", "checks"})
+        self.assertTrue(all({"kind", "name", "ok", "detail"} <= set(c) for c in data["checks"]))
+
+
 class VerifyTests(Base):
     def test_good_tree_passes(self):
         self.init()

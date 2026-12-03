@@ -638,6 +638,130 @@ def _verify_config(root):
     return not problems
 
 
+# ---------------------------------------------------------------- doctor
+
+# Tools checked by `doctor`: (label, executable, capability that needs it).
+# Probed with shutil.which — never run, never installed.
+TOOLS = (
+    ("python3", sys.executable, "every skill"),
+    ("git", "git", "every skill (vault root)"),
+    ("pwsh", "pwsh", "kb-m365-fetch, kb-gmail-fetch"),
+    ("markit", "markit", "doc-pipeline"),
+    ("gws", "gws", "kb-gmail-fetch"),
+    ("node", "node", "doc-pipeline (npm install of markit)"),
+    ("ollama", "ollama", "wiki-search / wiki-vetting (optional)"),
+)
+
+
+def _config_for_doctor(root):
+    """Parse the vault config if present; {} when absent or unparseable."""
+    path = next((root / n for n in ("kb-config.yaml", "kb-config.yml", "kb-config.json")
+                 if (root / n).is_file()), None)
+    if path is None:
+        return {}
+    text = path.read_text(encoding="utf-8")
+    try:
+        if path.suffix == ".json":
+            return json.loads(text)
+        try:
+            import yaml
+        except ImportError:
+            return {}
+        return yaml.safe_load(text) or {}
+    except Exception:
+        return {}
+
+
+def _enabled(cfg, section):
+    value = cfg.get(section)
+    return isinstance(value, dict) and bool(value.get("enabled"))
+
+
+def _credential_state(root, name):
+    """Return (True, source) or (False, None). Never returns the value."""
+    if os.environ.get(name):
+        return True, "process environment"
+    for fname in (".env.local", ".env"):
+        path = root / fname
+        if not path.is_file():
+            continue
+        try:
+            for raw in path.read_text(encoding="utf-8").splitlines():
+                line = raw.strip()
+                if line.startswith("export "):
+                    line = line[len("export "):].strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                key, _, value = line.partition("=")
+                if key.strip() == name and value.strip().strip("'\""):
+                    return True, fname
+        except OSError:
+            continue
+    return False, None
+
+
+def cmd_doctor(a):
+    import shutil
+    root = find_root(a.root)
+    cfg = _config_for_doctor(root)
+    rows, ok = [], True
+
+    # A tool is required only by a capability this vault enables; the rest are
+    # reported as optional so a vault without doc-pipeline does not fail doctor.
+    required = {"python3", "git"}
+    if _enabled(cfg, "m365") or _enabled(cfg, "gmail"):
+        required |= {"pwsh"}
+    if _enabled(cfg, "gmail"):
+        required |= {"gws"}
+    if _enabled(cfg, "doc_pipeline"):
+        required |= {"markit", "node"}
+
+    for label, exe, capability in TOOLS:
+        path = exe if os.path.isabs(exe) and os.path.isfile(exe) else shutil.which(exe)
+        present = bool(path)
+        needed = label in required
+        if not present and needed:
+            ok = False
+        rows.append({"kind": "tool", "name": label, "ok": present, "required": needed,
+                     "detail": path or ("not on PATH" if needed else "not on PATH (optional)"),
+                     "needed_by": capability})
+
+    if _enabled(cfg, "jira"):
+        for name in ("ATLASSIAN_EMAIL", "ATLASSIAN_API_KEY"):
+            present, where = _credential_state(root, name)
+            if not present:
+                ok = False
+            rows.append({"kind": "credential", "name": name, "ok": present,
+                         "required": True,
+                         "detail": where or "missing (env or .env.local)",
+                         "needed_by": "kb-jira-sync"})
+
+    for section, skill in (("m365", "kb-m365-fetch"), ("gmail", "kb-gmail-fetch")):
+        if _enabled(cfg, section):
+            rows.append({"kind": "note", "name": f"{skill} sign-in", "ok": True,
+                         "detail": "interactive consent on first run; no token to store",
+                         "needed_by": skill})
+
+    if a.json:
+        print(json.dumps({"root": str(root), "ok": ok, "checks": rows}, indent=2))
+    else:
+        print(f"root: {root}")
+        for row in rows:
+            if row["ok"]:
+                mark = "OK  "
+            elif row.get("required"):
+                mark = "MISS"
+            else:
+                mark = "OPT " if row["kind"] == "tool" else "NOTE"
+            print(f"{mark} {row['name']:<24} {row['detail']}")
+            if not row["ok"] and row.get("required"):
+                print(f"     needed by {row['needed_by']}")
+        if not ok:
+            print("\nInstall or set the missing items: "
+                  ".agents/skills/kb-setup/references/tools-and-credentials.md")
+    return 0 if ok else 1
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -648,9 +772,13 @@ def main(argv=None):
     i.add_argument("--dry-run", action="store_true")
     v = sub.add_parser("verify", help="run the verification checklist")
     v.add_argument("--root")
+    d = sub.add_parser("doctor", help="report missing tools and unresolved credentials")
+    d.add_argument("--root")
+    d.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
     try:
-        return {"questions": cmd_questions, "init": cmd_init, "verify": cmd_verify}[a.cmd](a)
+        return {"questions": cmd_questions, "init": cmd_init, "verify": cmd_verify,
+                "doctor": cmd_doctor}[a.cmd](a)
     except Refusal as exc:
         print(f"refused: {exc}", file=sys.stderr)
         return 2
