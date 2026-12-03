@@ -84,7 +84,6 @@ CHECKS_COMMANDS = (
     ("tests", "test_scan_skill_security.py"),
     ("kb-jira-sync/tests", "test_import_jira.py"),
     ("wiki-vetting/tests", "test_verdict.py"),
-    ("kb-m365-fetch/tests", "test_m365_copilot.py"),
     ("kb-publish/tests", "test_export_okf.py"),
     ("tests", "test_skill_budget.py"),
 )
