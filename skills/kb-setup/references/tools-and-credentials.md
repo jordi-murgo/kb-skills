@@ -34,7 +34,7 @@ installs anything and never prints a secret value — only whether one is set.
 | `wiki-lint`, `wiki-search` (BM25), `wiki-console` | nothing else | — | fully offline |
 | `wiki-search`, `code-search` (semantic) | an embedding endpoint | `brew install ollama && ollama serve && ollama pull bge-m3` | or any OpenAI-compatible endpoint; set it in `kb-config.yaml` |
 | `wiki-vetting` (scores only) | a decision endpoint | `ollama pull <decision-model>` | optional: vetting degrades to manual review |
-| `doc-pipeline` | `markit` | `npm i -g @shiftlabs/markit` | never auto-downloaded; the script fails with the install command |
+| `doc-pipeline` | `markit` | `npm i -g @shiftlabs/markit@0.8.1` | never auto-downloaded; the script fails with the install command. **The package is `@shiftlabs/markit`, not `markit`** — see the trap below |
 | `doc-pipeline` (optional) | `pandoc`, `textutil`/`libreoffice` | `brew install pandoc` / preinstalled | pre-handling of some formats |
 | `code-search` (optional) | CodeGraph, `ast-grep`, `jdtls` | see `code-search/references/companion-tools.md` | pinned versions there; never `latest` |
 | `kb-m365-fetch` | PowerShell 7 (`pwsh`) | `brew install --cask powershell` | macOS ships Windows PowerShell 5.1 as `powershell`, which lacks the Graph modules |
@@ -53,6 +53,25 @@ enabled):
 ```bash
 pwsh -Command 'Install-Module Microsoft.Graph.Authentication, Microsoft.Graph.Users, Microsoft.Graph.Mail, Microsoft.Graph.Teams, Microsoft.Graph.Groups, Microsoft.Graph.Sites, Microsoft.Graph.Files -Scope CurrentUser -Force'
 ```
+
+### `markit`: the package name is a trap
+
+`doc-pipeline` runs a binary named `markit`, but the npm package that owns that
+binary is **`@shiftlabs/markit`**, not `markit`:
+
+| Install | Result |
+|---|---|
+| `npm i -g @shiftlabs/markit@0.8.1` | the converter; provides the `markit` binary. **Correct.** |
+| `npm i -g markit` | an unrelated Markdown *parser* (0.2.0) with **no binary** — installs and changes nothing you can run |
+| `npm i -g markit-ai` | a compatibility shim whose `markit` re-exports `@shiftlabs/markit`; fine if already present |
+
+Verify with `markit --version` **in a fresh shell**: a global install under an
+npm prefix that is not on `PATH` (common with nvm, Volta or a custom
+`npm config get prefix`) succeeds and stays invisible to every script. Compare
+`npm config get prefix`/`bin` with the directories in `PATH`; if they differ,
+either add that bin directory to `PATH` or symlink the binary into one that is
+already there. `doctor` reports the resolved path, which is how you tell
+"installed" from "installed where nothing looks".
 
 ## Credentials and how to obtain each one
 

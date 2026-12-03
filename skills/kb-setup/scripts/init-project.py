@@ -700,6 +700,17 @@ def _credential_state(root, name):
     return False, None
 
 
+def _tool_hint(name):
+    """One line the user can act on, printed next to a missing required tool."""
+    return {
+        "pwsh": "brew install --cask powershell",
+        "gws": "brew install googleworkspace-cli",
+        "markit": "npm i -g @shiftlabs/markit   (NOT the `markit` package: that one "
+                  "ships no binary)",
+        "node": "install Node.js (needed only to install markit)",
+    }.get(name, "")
+
+
 def cmd_doctor(a):
     import shutil
     root = find_root(a.root)
@@ -755,7 +766,10 @@ def cmd_doctor(a):
                 mark = "OPT " if row["kind"] == "tool" else "NOTE"
             print(f"{mark} {row['name']:<24} {row['detail']}")
             if not row["ok"] and row.get("required"):
+                hint = _tool_hint(row["name"])
                 print(f"     needed by {row['needed_by']}")
+                if hint:
+                    print(f"     install:   {hint}")
         if not ok:
             print("\nInstall or set the missing items: "
                   ".agents/skills/kb-setup/references/tools-and-credentials.md")
