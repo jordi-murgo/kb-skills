@@ -76,7 +76,7 @@ limits. For the full configurable inventory, see
 | [`kb-setup`](skills/kb-setup/SKILL.md) | Installs the vault skill layout, config and gates. | Bootstrap or repair a project KB; it wires state-maintenance instructions, not project goals. |
 | [`wiki`](skills/wiki/SKILL.md) | Defines the canonical wiki structure, navigation and hot/project-state views. | Scaffold or maintain the vault; sourced claims still pass through ingestion. |
 | [`kb-jira-sync`](skills/kb-jira-sync/SKILL.md) | Fetches Jira issues into `.raw/jira/` for a separate wiki reconciliation. | Refresh ticket evidence; the import does not silently rewrite issue pages. |
-| [`kb-m365-fetch`](skills/kb-m365-fetch/SKILL.md) | Fetches corporate mail, Teams and optional SharePoint material with Graph. | Capture corporate context; label the Copilot fallback as a model summary, not verbatim Graph data. |
+| [`kb-m365-fetch`](skills/kb-m365-fetch/SKILL.md) | Fetches corporate mail, Teams and optional SharePoint material with Graph. | Capture corporate context via delegated read-only Graph scopes; scopes needing admin consent stay off by default. |
 | [`kb-gmail-fetch`](skills/kb-gmail-fetch/SKILL.md) | Fetches selected personal Gmail messages with bounded search. | Supplement, never replace, corporate mail; a distinct OAuth identity and source. |
 | [`doc-pipeline`](skills/doc-pipeline/SKILL.md) | Converts Office/PDF/HTML sources to reviewed, ingest-ready Markdown. | Convert first, annotate fidelity concerns and obtain approval; it does not ingest wiki pages. |
 | [`ego-browser-research`](skills/ego-browser-research/SKILL.md) | Captures rendered or session-bound web evidence with Ego Browser. | Use when static fetch is insufficient; authentication stays with the user. |

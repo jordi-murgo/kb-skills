@@ -46,7 +46,7 @@ consume copies; changes that benefit every project belong here.
    `load_config` in `kb-jira-sync`). Copy `.env.example` when wiring a vault.
    Precedence overall: CLI flag > kb-config value (macro-expanded) > built-in
    default. Direct env reads are limited to credentials and operational
-   switches (`WIKI_SEM_NO_FTS5`, `KM_VAULT_PATH`, `COPILOT_DEBUG`).
+   switches (`WIKI_SEM_NO_FTS5`, `KM_VAULT_PATH`).
 3. **Gates must fail**: before trusting any lint/gate, inject a fault and
    confirm a non-zero exit. A gate that has never failed has never been tested.
 4. **Python stdlib only** for the wiki tooling (urllib, json, sqlite3, hashlib,

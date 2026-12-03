@@ -2,8 +2,7 @@
 name: kb-m365-fetch
 description: >
   Pull Microsoft 365 project context into .raw/ — Outlook mail, Teams chats and
-  channels, attachments, SharePoint — via deterministic Graph API scripts with an
-  LLM fallback when a scope is blocked by tenant admin consent.
+  channels, attachments, SharePoint — via deterministic Microsoft Graph API scripts.
   Triggers on: "fetch emails", "pull teams chats", "sync m365",
   "graph fetch", "/kb-m365-fetch".
 allowed-tools: Read Bash Grep Glob
@@ -17,20 +16,7 @@ different material — it is covered by `kb-gmail-fetch`. Run both when brand or
 project coverage has to be complete: congress invitations and CFP calls reach
 the personal address and never appear here.
 
-Two paths, and they are not interchangeable:
-
-| Path | Script | Nature |
-|---|---|---|
-| **Primary** | `.agents/skills/kb-m365-fetch/scripts/graph-fetch.ps1` | Deterministic. Graph API. Reproducible. |
-| **Fallback** | `.agents/skills/kb-m365-fetch/scripts/m365-copilot.py` | LLM-mediated. Use only when a scope is admin-blocked. |
-
-Prefer Graph. Copilot output is a summary produced by a model — it is evidence
-of what Copilot said, not a verbatim record. Never mix the two in one page
-without labelling which is which.
-
----
-
-## Primary: graph-fetch.ps1
+## Running `graph-fetch.ps1`
 
 ```bash
 pwsh -File .agents/skills/kb-m365-fetch/scripts/graph-fetch.ps1                                  # config defaults
@@ -118,21 +104,6 @@ SharePoint downloads never overwrite: a file already present under `.raw/` is
 skipped (`.raw/` is immutable evidence), and a file larger than
 `sharepoint.max_file_size_mb` (default `50`) is skipped and counted. The module
 prints one line with the number of files skipped and why.
-
----
-
-## Fallback: m365-copilot.py
-
-```bash
-python3 .agents/skills/kb-m365-fetch/scripts/m365-copilot.py
-COPILOT_DEBUG=1 python3 .agents/skills/kb-m365-fetch/scripts/m365-copilot.py   # dump WebSocket frames
-```
-
-- First run opens a browser for manual M365 login. The session persists in
-  `.browser-session/` (gitignored) and is reused afterwards.
-- `stderr` carries progress; `stdout` carries only the final response, so it
-  pipes cleanly.
-- Responses land in `.raw/msoffice/` with a timestamped filename.
 
 ---
 

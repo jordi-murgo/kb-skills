@@ -884,7 +884,7 @@ if ($ModuleSet["teams_channels"]) {
         $lines += "## Teams Channel Messages (skipped - requires admin consent)"
         $lines += ""
         $lines += "ChannelMessage.Read.All scope needs Entra ID admin consent."
-        $lines += "Use m365-copilot.py for Teams channel content."
+        $lines += "Request Entra ID admin consent for ChannelMessage.Read.All to enable this module."
         $lines += ""
     }
     $lines += "---"

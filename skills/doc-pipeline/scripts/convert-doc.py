@@ -65,11 +65,9 @@ def err(msg: str) -> None:
 
 
 def _markit_cmd() -> list[str] | None:
-    """Resolve markit: prefer a global `markit` binary, else `npx -y @shiftlabs/markit`."""
+    """Resolve markit from PATH; never auto-download an unpinned package via npx."""
     if shutil.which("markit") is not None:
         return ["markit"]
-    if shutil.which("npx") is not None:
-        return ["npx", "-y", "@shiftlabs/markit"]
     return None
 
 def derive_slug(stem: str) -> str:
@@ -121,8 +119,8 @@ def main(argv: list[str]) -> int:
     markit_cmd = _markit_cmd()
     if markit_cmd is None:
         err(
-            "ERROR: markit not installed and npx not found "
-            "(install Node.js for npx, or: npm i -g @shiftlabs/markit)"
+            "ERROR: markit not installed on PATH "
+            "(install explicitly with: npm i -g @shiftlabs/markit)"
         )
         return 1
 

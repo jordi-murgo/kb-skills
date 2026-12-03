@@ -11,24 +11,8 @@ related work items.
 
 **Prerequisites:**
 
-- `twg` installed on `PATH` (see below — install it deliberately, not with a
-  piped shell).
-- Authenticated against the project's Atlassian site
-
-**Installing `twg`.** Do not pipe the installer into a shell. Download it, read
-it, then run it with approval:
-
-```bash
-tmp_dir="$(mktemp -d)"; script="$tmp_dir/install.sh"
-curl -fsSL https://teamwork-graph.atlassian.com/cli/install -o "$script"
-less "$script"          # read before running
-```
-
-It is an Atlassian domain, the binary download is checksum-verified, and the
-script **posts installation telemetry to `as.atlassian.com` keyed by a stable
-`sha256` of your machine UUID** (macOS `IOPlatformUUID`, Linux `/etc/machine-id`).
-Export `DO_NOT_TRACK=1` before running it to suppress that. Only after reading it
-and saying what it does, run `bash "$script"` and delete `$tmp_dir`.
+- `twg` already installed on `PATH` by the user (see Atlassian's official Teamwork Graph CLI documentation; do not install it automatically from the agent).
+- Authenticated against the project's Atlassian site.
 
 **Project-local credentials.** TWG supports `TWG_CONFIG_DIR` to store
 credentials inside the project directory (gitignored) instead of the

@@ -24,10 +24,9 @@ misses. See [Stage 0 — TWG Discovery](#stage-0--twg-discovery-optional) below.
 
 ## Stage 0 — TWG Discovery (optional)
 
-Optional discovery with the `twg` CLI after the import (linked issues, Confluence, Rovo search). `twg` is a discovery accelerator, not a dependency: if it is missing or unauthenticated, skip it and reconcile normally.
-Never pipe the `twg` installer into a shell; download it, read it, then run it with approval.
+Optional discovery with the `twg` CLI after the import (linked issues, Confluence, Rovo search). `twg` is an optional local prerequisite, not a dependency: if it is not already installed and authenticated, skip it and reconcile normally.
 
-**Read [`references/twg-discovery.md`](references/twg-discovery.md) when you run Stage 0** (install steps incl. telemetry opt-out, project-local credentials, commands, capability table, reconcile usage).
+**Read [`references/twg-discovery.md`](references/twg-discovery.md) when you run Stage 0** (project-local credentials, commands, capability table, reconcile usage).
 **Do NOT load it** when skipping discovery.
 
 ---
@@ -49,8 +48,8 @@ root: `base_url`, `project_key`, `output_dir`, `cache_dir`.
 The script refuses to run and names the problem when `enabled` is false, the
 config is missing, or a required key is absent — it never guesses a project key.
 
-Never commit the API token. If the user pastes one into chat, use it for the run
-and do not write it to any file.
+Never commit the API token and never paste credentials into chat — set
+`ATLASSIAN_EMAIL` and `ATLASSIAN_API_KEY` in the shell environment or `.env.local`.
 
 
 ### Failures are not written

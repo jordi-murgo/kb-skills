@@ -35,7 +35,7 @@ Run this section **only** when the `review` flag is set. It sits between cleanin
 3. **Present a compact summary** to the user: a numbered list of every annotation with its `CODE`, recommendation, a short preview of the flagged block, and the reason. State the default action explicitly (all `remove`-recommended blocks will be deleted unless the user says otherwise).
 4. **Apply the user's decision.** The user may accept all recommendations, keep specific blocks, or remove additional ones. Default when the user just says "go"/"ok": delete every block recommended `remove`, keep the rest.
 5. **Strip all remaining `<!-- REVIEW ... -->` comments** from the working copy — annotations are a review artifact and must never reach `.raw/`.
-6. **Write the pruned, comment-free markdown to `.raw/articles/...`** (Bash, not the Write tool — see the `.raw/` immutability note above), then return to URL-ingest step 5.
+6. **Write the pruned, comment-free markdown to `.raw/articles/...`**, then return to URL-ingest step 5.
 
 ### Annotation codes
 
@@ -165,7 +165,7 @@ ADDR=$(python3 scripts/allocate-address.py)
 # ADDR is now e.g. "c-000042"; counter is already incremented
 ```
 
-**CRITICAL**: never use the Write or Edit tool on `.cache/address-counter.txt`. That would fire the PostToolUse hook, which runs `git add wiki/ .raw/` and can accidentally commit unrelated pending wiki changes under a generic message. Counter mutation is **only** permitted through the helper script (Bash tool).
+Always allocate addresses through `scripts/allocate-address.py` rather than editing `.cache/address-counter.txt` by hand, so increments remain atomic.
 
 ### Helper modes
 

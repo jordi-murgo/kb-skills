@@ -7,8 +7,8 @@ description: >
   Triggers on: "save this", "save that answer", "/save", "file this",
   "save to wiki", "save this session", "file this conversation", "keep this",
   "save this analysis", "add this to the wiki".
-allowed-tools: Read Write Edit Glob Grep
   Not for ingesting an external source (use `wiki-ingest`) or running research (use `autoresearch`).
+allowed-tools: Read Write Edit Glob Grep
 ---
 
 # save: File Conversations Into the Wiki
@@ -46,8 +46,7 @@ is not a type: it is a `question` page.
    - Location: wiki/[folder]/Note Title.md
    - From: conversation on [brief topic description]
    ```
-9. **Update** `wiki/hot.md` to reflect the new addition.
-   Also refresh `wiki/dashboard.md` from `wiki/goals.md` and the filed note's evidence before confirming; no extra log entry for this refresh.
+9. **Update** `wiki/hot.md` to reflect the new addition, and refresh `wiki/dashboard.md` from `wiki/goals.md` and the filed note's evidence before confirming (covered by the single log entry from step 8).
 10. **Confirm**: "Saved as [[Note Title]] in wiki/[folder]/."
 
 ---

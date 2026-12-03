@@ -39,9 +39,9 @@ The scripts operate on the **current vault**: they walk up from the working
 directory (then from their own location) for a directory holding `wiki/` and
 `.git` whose `wiki/` is not a skill (no `wiki/SKILL.md`). Run them from the
 vault root, or from anywhere inside it; outside a vault they refuse to run.
-Uses `markit` when installed globally (`npm i -g @shiftlabs/markit`), or falls
-back automatically to `npx -y @shiftlabs/markit` (no global install needed;
-`markit-ai` is only a compatibility shim for `@shiftlabs/markit`). A `pandoc`
+Requires `markit` installed explicitly (`npm i -g @shiftlabs/markit` —
+`markit-ai` is only a compatibility shim; the script never auto-downloads via
+`npx -y`). A `pandoc`
 reference and macOS `textutil`/`libreoffice` pre-handling are used when
 available. Never run `markit onboard` (it overwrites `AGENTS.md`), and for URLs
 download the file with `curl` before converting (markit's built-in HTTP fetcher
