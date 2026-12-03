@@ -1,7 +1,6 @@
 ---
 name: code-search
 description: "Search source code in the vault's projects: locate an implementation, find where something is defined or used, index a codebase. Local lexical/vector index over source files; returns paths and line ranges. Use wiki-search instead for Markdown wiki pages. Triggers on: buscar código, localizar implementación, indexar proyectos, code search, where is this implemented, find the code."
-license: Apache-2.0
 metadata:
   author: kb-skills
   version: "1.0"

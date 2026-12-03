@@ -437,3 +437,13 @@ The `kb-*` skills (`kb-setup`, `kb-jira-sync`, `kb-m365-fetch`,
 [Dodaios/ste80-humanizer](https://github.com/Dodaios/ste80-humanizer) (MIT)
 and [blader/humanizer](https://github.com/blader/humanizer) (MIT), with the
 Spanish/Catalan tell lists written here.
+
+## Licence
+
+MIT — see [LICENSE](LICENSE). It covers both the skill text (`SKILL.md`,
+`references/`) and the scripts. Everything this repo derives from is MIT
+([claude-obsidian](https://github.com/AgriciDaniel/claude-obsidian),
+[ste80-humanizer](https://github.com/Dodaios/ste80-humanizer),
+[blader/humanizer](https://github.com/blader/humanizer)), so the whole
+repository ships under one licence; there is no per-skill licence field to
+keep in sync.

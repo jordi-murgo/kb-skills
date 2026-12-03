@@ -3,7 +3,6 @@ name: wiki-consolidate
 description: "Consolidate provisional knowledge observations and candidates into canonical wiki pages: merge evidence, update existing knowledge, promote durable novel claims, hold disputes, expire recent-only facts, and measure knowledge yield. Triggers on: consolidate knowledge, promote candidates, process candidate queue, merge observations, expire recent knowledge, resolve knowledge flow."
 argument-hint: "queue | candidate-id | expire before YYYY-MM-DD"
 allowed-tools: Read Write Edit Bash
-license: Apache-2.0
 metadata:
   author: kb-skills
   version: "1.0"

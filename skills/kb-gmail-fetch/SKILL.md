@@ -9,7 +9,6 @@ description: |
   Triggers on: "fetch personal gmail", "pull gmail", "sync gmail",
   "gmail fetch", "correo personal", "/kb-gmail-fetch".
 allowed-tools: Read Bash Grep Glob
-license: MIT
 metadata:
   author: jpmo
   version: 1.0.0
