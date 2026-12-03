@@ -74,7 +74,9 @@ kb-skills repository (it refuses with exit 2). Paths below assume the skill is a
    the capabilities this vault enables, or optional; checks `ATLASSIAN_EMAIL` /
    `ATLASSIAN_API_KEY` when `jira` is enabled, reading the process environment
    then `.env.local` then `.env`. It prints whether a value is **set**, never the
-   value. Install commands and how to obtain each token:
+   value, and for every missing item prints `how:` — the exact command (or the
+   URL that creates the token). Pass that line to the user verbatim rather than
+   paraphrasing it. Install commands and how to obtain each token:
    [`references/tools-and-credentials.md`](references/tools-and-credentials.md).
 
 6. **Verify.** Exit 1 on any failure.

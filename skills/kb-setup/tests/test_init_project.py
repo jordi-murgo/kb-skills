@@ -321,6 +321,26 @@ class DoctorTests(Base):
         self.assertEqual(set(data), {"root", "ok", "checks"})
         self.assertTrue(all({"kind", "name", "ok", "detail"} <= set(c) for c in data["checks"]))
 
+    def test_every_row_carries_an_actionable_hint(self):
+        # A missing tool or credential must say how to fix it, or the user is
+        # left guessing the package name (the `markit` trap) or the token page.
+        self.init()
+        r = run("doctor", "--root", self.root, "--json")
+        rows = json.loads(r.stdout)["checks"]
+        tools = [c for c in rows if c["kind"] == "tool"]
+        self.assertTrue(all(c.get("install") for c in tools),
+                        [c["name"] for c in tools if not c.get("install")])
+        self.assertIn("@shiftlabs/markit", [c for c in tools if c["name"] == "markit"][0]["install"])
+
+    def test_missing_credential_prints_how_to_obtain_it(self):
+        self.init()
+        env = {k: v for k, v in os.environ.items()
+               if k not in ("ATLASSIAN_EMAIL", "ATLASSIAN_API_KEY")}
+        r = subprocess.run([sys.executable, str(SCRIPT), "doctor", "--root", str(self.root)],
+                           capture_output=True, text=True, env=env)
+        self.assertIn("how:", r.stdout)
+        self.assertIn("id.atlassian.com/manage-profile/security/api-tokens", r.stdout)
+
 
 class VerifyTests(Base):
     def test_good_tree_passes(self):
