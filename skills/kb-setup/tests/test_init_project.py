@@ -341,6 +341,26 @@ class DoctorTests(Base):
         self.assertIn("how:", r.stdout)
         self.assertIn("id.atlassian.com/manage-profile/security/api-tokens", r.stdout)
 
+    def test_every_platform_covers_every_tool_and_credential(self):
+        # A missing hint is a dead end for the user, and this repo runs on more
+        # than one OS: assert the tables are complete rather than trusting them.
+        spec = importlib.util.spec_from_file_location("init_project_under_test", SCRIPT)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        names = [tool[0] for tool in module.TOOLS] + ["ATLASSIAN_EMAIL", "ATLASSIAN_API_KEY"]
+        for platform in ("macos", "linux", "windows"):
+            for name in names:
+                with self.subTest(platform=platform, item=name):
+                    self.assertTrue(module.HINTS[platform].get(name))
+
+    def test_hint_follows_the_running_platform(self):
+        spec = importlib.util.spec_from_file_location("init_project_under_test", SCRIPT)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        self.assertEqual(module.HINTS[module._platform()]["markit"],
+                         module._tool_hint("markit"))
+        self.assertIn("@shiftlabs/markit", module._tool_hint("markit"))
+
 
 class VerifyTests(Base):
     def test_good_tree_passes(self):

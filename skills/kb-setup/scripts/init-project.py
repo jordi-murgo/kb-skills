@@ -700,27 +700,66 @@ def _credential_state(root, name):
     return False, None
 
 
-TOOL_HINTS = {
-    "python3": "brew install python@3.12   (or use the system python3; stdlib only)",
-    "git": "xcode-select --install   (or brew install git)",
-    "pwsh": "brew install --cask powershell   (PowerShell 7; `powershell` 5.1 lacks the Graph modules)",
-    "gws": "brew install googleworkspace-cli   then: gws auth login",
-    "markit": "npm i -g @shiftlabs/markit   (NOT the `markit` package: that one ships no "
-              "binary; then check `markit --version` in a fresh shell)",
-    "node": "brew install node   (only needed to install markit)",
-    "ollama": "brew install ollama   then: ollama serve && ollama pull bge-m3",
-}
+def _platform():
+    """'macos', 'windows' or 'linux' — what the hints are written for."""
+    if sys.platform == "darwin":
+        return "macos"
+    if sys.platform.startswith("win"):
+        return "windows"
+    return "linux"
 
-CREDENTIAL_HINTS = {
-    "ATLASSIAN_EMAIL": "your Atlassian login address; export it or put it in .env.local",
-    "ATLASSIAN_API_KEY": "create one at https://id.atlassian.com/manage-profile/security/api-tokens"
-                         " then put ATLASSIAN_EMAIL and ATLASSIAN_API_KEY in .env.local (chmod 600)",
+
+# Install line per platform. Kept per-OS on purpose: a single "brew install"
+# line is useless on Windows and a Linux user should not have to translate it.
+HINTS = {
+    "macos": {
+        "python3": "brew install python@3.12   (or the system python3; stdlib only)",
+        "git": "xcode-select --install   (or brew install git)",
+        "pwsh": "brew install --cask powershell   (PowerShell 7, not Windows PowerShell 5.1)",
+        "gws": "npm i -g @googleworkspace/cli@0.22.5   (or brew install googleworkspace-cli)",
+        "markit": "npm i -g @shiftlabs/markit   (NOT the `markit` package: it ships no "
+                  "binary; verify with `markit --version` in a fresh shell)",
+        "node": "brew install node   (or nvm; only needed to install markit)",
+        "ollama": "brew install ollama   then: ollama serve && ollama pull bge-m3",
+        "ATLASSIAN_EMAIL": "your Atlassian login address; export it or put it in .env.local",
+        "ATLASSIAN_API_KEY": "create one at https://id.atlassian.com/manage-profile/security/api-tokens"
+                             " then put ATLASSIAN_EMAIL and ATLASSIAN_API_KEY in .env.local (chmod 600)",
+    },
+    "linux": {
+        "python3": "apt install python3   (or your distro's package; stdlib only)",
+        "git": "apt install git",
+        "pwsh": "see https://learn.microsoft.com/powershell/scripting/install/installing-powershell"
+                " (PowerShell 7, not Windows PowerShell 5.1)",
+        "gws": "npm i -g @googleworkspace/cli@0.22.5   (or the release tarball from "
+               "github.com/googleworkspace/cli/releases)",
+        "markit": "npm i -g @shiftlabs/markit   (NOT the `markit` package: it ships no "
+                  "binary; verify with `markit --version` in a fresh shell)",
+        "node": "install Node.js from your distro or nvm   (only needed to install markit)",
+        "ollama": "curl -fsSL https://ollama.com/install.sh | sh   then: ollama pull bge-m3",
+        "ATLASSIAN_EMAIL": "your Atlassian login address; export it or put it in .env.local",
+        "ATLASSIAN_API_KEY": "create one at https://id.atlassian.com/manage-profile/security/api-tokens"
+                             " then put ATLASSIAN_EMAIL and ATLASSIAN_API_KEY in .env.local (chmod 600)",
+    },
+    "windows": {
+        "python3": "winget install Python.Python.3.12   (or python.org; stdlib only)",
+        "git": "winget install Git.Git   (Git for Windows also provides bash)",
+        "pwsh": "winget install Microsoft.PowerShell   (PowerShell 7; Graph modules need it)",
+        "gws": "npm i -g @googleworkspace/cli@0.22.5   (or the .zip from "
+               "github.com/googleworkspace/cli/releases)",
+        "markit": "npm i -g @shiftlabs/markit   (NOT the `markit` package: it ships no "
+                  "binary; verify with `markit --version` in a new terminal)",
+        "node": "winget install OpenJS.NodeJS.LTS   (only needed to install markit)",
+        "ollama": "winget install Ollama.Ollama   then: ollama pull bge-m3",
+        "ATLASSIAN_EMAIL": "your Atlassian login address, as an environment variable or in .env.local",
+        "ATLASSIAN_API_KEY": "create one at https://id.atlassian.com/manage-profile/security/api-tokens"
+                             " then set ATLASSIAN_API_KEY as an environment variable or in .env.local",
+    },
 }
 
 
 def _tool_hint(name):
-    """Install line for a tool, printed whenever it is missing (required or not)."""
-    return TOOL_HINTS.get(name, "")
+    """Install/obtain line for this platform, printed whenever an item is missing."""
+    return HINTS[_platform()].get(name, "")
 
 
 def cmd_doctor(a):
@@ -758,7 +797,7 @@ def cmd_doctor(a):
                          "required": True,
                          "detail": where or "missing (env or .env.local)",
                          "needed_by": "kb-jira-sync",
-                         "install": CREDENTIAL_HINTS.get(name, "")})
+                         "install": _tool_hint(name)})
 
     for section, skill in (("m365", "kb-m365-fetch"), ("gmail", "kb-gmail-fetch")):
         if _enabled(cfg, section):

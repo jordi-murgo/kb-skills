@@ -27,25 +27,30 @@ installs anything and never prints a secret value — only whether one is set.
 
 ## Runtime by skill
 
-| Skill / capability | Needed | Install (macOS) | Notes |
+| Skill / capability | Needed | Install | Notes |
 |---|---|---|---|
-| everything | Python 3.10+ | `brew install python@3.12` or system Python | stdlib only; no pip packages required |
-| everything | `git` | `xcode-select --install` or `brew install git` | vault root is a git checkout |
-| `wiki-lint`, `wiki-search` (BM25), `wiki-console` | nothing else | — | fully offline |
-| `wiki-search`, `code-search` (semantic) | an embedding endpoint | `brew install ollama && ollama serve && ollama pull bge-m3` | or any OpenAI-compatible endpoint; set it in `kb-config.yaml` |
+| everything | Python 3.10+ | macOS `brew install python@3.12` · Linux `apt install python3` · Windows `winget install Python.Python.3.12` | stdlib only; no pip packages required |
+| everything | `git` | macOS `xcode-select --install` · Linux `apt install git` · Windows `winget install Git.Git` | vault root is a git checkout; on Windows the Git-for-Windows shell is the easiest place to run the commands |
+| `wiki-lint`, `wiki-search` (BM25) | nothing else | — | fully offline, all platforms |
+| `wiki-search`, `code-search` (semantic) | an embedding endpoint | macOS `brew install ollama` · Linux `curl -fsSL https://ollama.com/install.sh \| sh` · Windows `winget install Ollama.Ollama`, then `ollama pull bge-m3` | or any OpenAI-compatible endpoint |
 | `wiki-vetting` (scores only) | a decision endpoint | `ollama pull <decision-model>` | optional: vetting degrades to manual review |
-| `doc-pipeline` | `markit` | `npm i -g @shiftlabs/markit@0.8.1` | never auto-downloaded; the script fails with the install command. **The package is `@shiftlabs/markit`, not `markit`** — see the trap below |
-| `doc-pipeline` (optional) | `pandoc`, `textutil`/`libreoffice` | `brew install pandoc` / preinstalled | pre-handling of some formats |
+| `doc-pipeline` | `markit` | `npm i -g @shiftlabs/markit` (all platforms) | **not the `markit` package** — see the trap below |
+| `doc-pipeline` (`.doc` only) | `textutil` (macOS) or `libreoffice` | macOS preinstalled · Linux `apt install libreoffice` · Windows `winget install TheDocumentFoundation.LibreOffice` | `.docx/.pdf/.pptx/.xlsx/.html/.epub` need none of this |
+| `doc-pipeline` (optional) | `pandoc` | macOS `brew install pandoc` · Linux `apt install pandoc` · Windows `winget install JohnMacFarlane.Pandoc` | reference rendering only |
 | `code-search` (optional) | CodeGraph, `ast-grep`, `jdtls` | see `code-search/references/companion-tools.md` | pinned versions there; never `latest` |
-| `kb-m365-fetch` | PowerShell 7 (`pwsh`) | `brew install --cask powershell` | macOS ships Windows PowerShell 5.1 as `powershell`, which lacks the Graph modules |
-| `kb-m365-fetch` | Microsoft Graph modules | see below | ~6 modules, one-time |
+| `kb-m365-fetch` | PowerShell 7 (`pwsh`) | macOS `brew install --cask powershell` · Linux per Microsoft's install page · Windows `winget install Microsoft.PowerShell` | Windows PowerShell 5.1 lacks the Graph modules |
+| `kb-m365-fetch` | Microsoft Graph modules | see below | one-time, same command on every OS |
 | `kb-gmail-fetch` | PowerShell 7 (`pwsh`) | as above | |
-| `kb-gmail-fetch` | Google Workspace CLI (`gws`) | `brew install googleworkspace-cli` | 0.22.5 verified |
-| `kb-gmail-fetch` | `powershell-yaml` module | `pwsh -Command 'Install-Module powershell-yaml -Scope CurrentUser -Force'` | read by the PowerShell scripts |
+| `kb-gmail-fetch` | Google Workspace CLI (`gws`) | `npm i -g @googleworkspace/cli@0.22.5` (all platforms) | the npm package ships per-OS binaries; prebuilt release archives also exist for Linux, macOS and Windows |
+| `kb-gmail-fetch` | `powershell-yaml` module | `pwsh -Command 'Install-Module powershell-yaml -Scope CurrentUser -Force'` | same everywhere |
 | `kb-jira-sync` | nothing beyond Python | — | HTTP via `urllib` |
-| `kb-publish` | `git`, SSH key or HTTPS credential | `ssh-keygen -t ed25519` | the wiki repo's host must already accept your key |
-| `wiki-git-ingest` | `git`, existing credentials for each watched remote | — | no API tokens: it uses your git credentials |
-| `ego-browser-research` | Ego Browser | see `skill://ego-browser` | no cookies, tokens or profiles are read by the skill |
+| `kb-publish` | `git`, SSH key or HTTPS credential | `ssh-keygen -t ed25519` | the wiki host must already accept your key |
+| `wiki-git-ingest` | `git`, existing credentials per watched remote | — | no API tokens: it uses your git credentials |
+| `ego-browser-research` | Ego Browser | see `skill://ego-browser` | no cookies, tokens or profiles are read |
+
+`doctor` prints the line for the machine it runs on; it never invents a package
+manager. What it cannot detect is a *working* install on the wrong `PATH` (see
+the markit trap) or a missing OS-level dependency such as `libreoffice`.
 
 Microsoft Graph modules (once per machine, and `Files` only if `sharepoint` is
 enabled):
@@ -102,10 +107,25 @@ python3 .agents/skills/kb-setup/scripts/init-project.py doctor
    ATLASSIAN_API_KEY=<paste>
    ```
 
-4. Restrict the file: `chmod 600 .env.local`, and confirm `.env.local` is in
-   `.gitignore`.
+4. Restrict the file. macOS/Linux: `chmod 600 .env.local`. Windows: the file is
+   protected by your profile ACL — run `icacls .env.local /inheritance:r /grant:r "%USERNAME%:(R,W)"`
+   if the vault is on a shared drive. Confirm `.env.local` is in `.gitignore`;
+   `kb-setup` does not add it, the vault's own `.gitignore` must.
 5. `doctor` should now report the Jira credentials as present. The import script
    loads `.env` then `.env.local` and never echoes the key.
+
+Setting the variables per shell, when the user prefers the environment over a
+file:
+
+| Shell | Command |
+|---|---|
+| bash / zsh (macOS, Linux) | `export ATLASSIAN_API_KEY='…'` |
+| PowerShell 7 (Windows, macOS, Linux) | `$env:ATLASSIAN_API_KEY = '…'` |
+| `cmd.exe` (Windows) | `setx ATLASSIAN_API_KEY "…"` (persists for new shells) |
+
+Under Git Bash on Windows the bash form works, but a variable exported there is
+invisible to `pwsh` started later — set it in PowerShell too, or rely on
+`.env.local`, which both the Python and the PowerShell scripts read.
 
 Tokens pasted into a chat are out of your control: they are in the transcript,
 and transcripts are logged. If it happens, revoke the token and create a new
@@ -126,5 +146,18 @@ one.
   health. Probe with `wiki-search.py status` (vector) or `code-search.py doctor`.
 - Whether the OS keyring holds the right Google account: run
   `gws gmail users getProfile --params '{"userId":"me"}'` and check it prints
-  your own address.
+  your own address. On Windows the keyring is the Credential Manager; on Linux
+  a headless box needs a working Secret Service or `gws` will have nowhere to
+  store the token — check `gws auth login` output rather than assuming.
 - Whether the wiki repo accepts your key: `git ls-remote <repo> HEAD`.
+
+## Platform notes that bite
+
+| Area | macOS | Linux | Windows |
+|---|---|---|---|
+| Paths in `kb-config.yaml` | always relative to the vault root — the scripts reject `/`, `~` and `..` on every OS, so a Windows drive path (`C:\…`) is refused by design | same | same |
+| Line endings | `.gitattributes` is not enforced by the tooling; if a vault is shared with Windows, keep `* text=auto` and let git normalise | same | CRLF-checkout Markdown still parses, but a `\r` in a frontmatter value produces a lint warning |
+| `pwsh` vs `powershell` | only PowerShell 7 exists | install per Microsoft's page | `powershell.exe` is 5.1 and lacks the Graph modules; run `pwsh` |
+| `.doc` conversion | `textutil`, preinstalled | `libreoffice --headless` | `libreoffice` |
+| Ollama | `brew`, or a GPU-specific build | install script; needs a supported GPU or CPU fallback | `winget`; needs WSL2 for some GPU paths |
+| Long paths | — | — | enable `git config --system core.longpaths true` if the vault is deep under `C:\Users\…` |

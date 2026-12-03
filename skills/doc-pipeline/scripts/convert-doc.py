@@ -177,7 +177,9 @@ def _convert(src, base, stem, ext, slug, root, out, ref, work,
             markit_src = str(work / f"{stem}.docx")
             pre = "libreoffice .doc→.docx"
         else:
-            err("ERROR: .doc needs textutil (macOS) or libreoffice.")
+            err("ERROR: .doc needs textutil (macOS, preinstalled) or libreoffice "
+                "(Linux: apt install libreoffice; Windows: winget install "
+                "TheDocumentFoundation.LibreOffice, or use the portable build on PATH).")
             return 1
     elif ext == "pptm":
         dest = work / f"{slug}.pptx"

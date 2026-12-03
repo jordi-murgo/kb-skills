@@ -64,7 +64,8 @@ if (-not (Test-RepoRoot $RepoRoot)) {
 # --- Check gws ---
 if (-not (Get-Command gws -ErrorAction SilentlyContinue)) {
     Write-Host "ERROR: gws not on PATH." -ForegroundColor Red
-    Write-Host "  brew install googleworkspace-cli   # or: see github.com/googleworkspace/cli" -ForegroundColor Yellow
+    Write-Host "  npm i -g @googleworkspace/cli@0.22.5   # macOS: or brew install googleworkspace-cli" -ForegroundColor Yellow
+    Write-Host "  prebuilt binaries: github.com/googleworkspace/cli/releases" -ForegroundColor Yellow
     exit 2
 }
 

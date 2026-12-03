@@ -77,10 +77,14 @@ gmail:
 ## Prerequisites
 
 ```bash
-brew install googleworkspace-cli      # provides `gws` (0.22.5 verified)
-gws auth login                        # one-time, stores the token in the system keyring
+npm i -g @googleworkspace/cli@0.22.5   # provides `gws` on macOS, Linux and Windows
+gws auth login                         # one-time, stores the token in the OS keyring
 pwsh -Command 'Install-Module powershell-yaml -Scope CurrentUser -Force'   # if missing
 ```
+
+`brew install googleworkspace-cli` also works on macOS; the npm package is the
+path that works on all three. On Linux the keyring needs a working Secret
+Service (a headless box has none), and on Windows it is the Credential Manager.
 
 Verify the session before trusting a run:
 
