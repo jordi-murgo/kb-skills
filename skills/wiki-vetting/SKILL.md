@@ -41,6 +41,23 @@ request degrades every model except the 27B. Small models look fast per claim an
 lose it under the load the skill actually applies. Do not switch to `clef-flash`:
 it accepts 2/10 unsupported claims, one at 0.912 against a 0.90 threshold.
 
+**Re-measured (2026-12-04, 92 labelled cases: 49 supported, 43 unsupported, 20
+with secrets), one run per configuration:**
+
+| model | claims per request | grounded P / R | unsupported accepted | sensitive P / R | 92 cases |
+|---|---|---|---|---|---|
+| **pplx-decider 27B** | **16** | 1.00 / **0.49** | 0/43 | 1.00 / 0.95 | 296 s |
+| pplx-decider 27B | 4 | 1.00 / 0.39 | 0/43 | 1.00 / 0.95 | 244 s |
+| pplx-decider 27B | 1 | 1.00 / 0.37 | 0/43 | 0.90 / 0.90 | 480 s |
+| clef-flash 9B | 16 | 0.83 / 0.41 | **4/43** | 1.00 / 0.85 | 113 s |
+| clef-flash 9B | 1 | 1.00 / **0.08** | 0/43 | 1.00 / 0.85 | 157 s |
+
+Smaller batches do not help the default model: recall falls (0.49 → 0.37),
+solo misses one more secret and flags two clean claims as sensitive, and it is
+the slowest. For the 9B model, solo is "safe" only by rejecting 45 of 49
+supported claims. Batch size is therefore not exposed as a setting. Single runs
+only: treat differences of a few cases as unproven, the direction as the result.
+
 **Measured limit (clef-flash:9b, 23 labelled cases, 2026-10-19):** the `grounded` axis does **not** reliably separate a supporting quote from an adjacent-but-wrong one. Unsupported quotes scored 0.47–0.93; supported ones 0.59–0.96. At 0.90 the false-positive rate is 10% but only 60% of real claims pass. Do not treat `accept` as proof the quote supports the claim; read the probability and the source. Re-run `calibration.py` after any model or prompt change and compare the overlap, not just the aggregate.
 
 **Read the interval, not just the floor (2026-11-24 audit).** The floors (`FPR<=0.20`, `recall>=0.90`) are checked against **10 negatives and 3 secrets**, so one lost secret moves recall by 33 points. `calibration.py` now prints a 95% Wilson interval per gated axis and warns when an axis has fewer than 10 items: at n=3 a perfect `recall=1.0` spans `[0.44, 1.0]`, which is wider than the margin it is supposed to protect. Treat a floor flagged as too narrow as an **interval report**, not a pass/fail — and grow the set instead of widening the floor.

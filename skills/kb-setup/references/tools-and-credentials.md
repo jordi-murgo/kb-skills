@@ -87,8 +87,8 @@ to know before relying on it:
 - **An unknown model tag answers `HTTP 404`, not 400.** `wiki-vet.py` now says
   so, naming the model; run `ollama list` on the endpoint host.
 
-Before trusting any other model, calibrate it on the labelled set — both runs,
-because batching is what breaks the small ones:
+Before trusting any other model, calibrate it on the labelled set — batched
+the way the skill calls it, 16 claims per request:
 
 ```bash
 python3 .agents/skills/wiki-vetting/scripts/calibration.py \
@@ -99,6 +99,27 @@ Precision below 1.00 on `grounded` disqualifies a model outright: it accepts
 unsupported claims. A hosted endpoint additionally needs `decisions.api_key`
 (an environment-variable *name*, never the key) and sends claim text off the
 machine, so it is out when the claims are sensitive.
+
+**Re-measured on 2026-12-04**, after the labelled set grew to 92 cases (49
+supported, 43 unsupported, 20 with secrets), one run per configuration:
+
+| model | claims per request | grounded P / R | unsupported accepted | sensitive P / R | time |
+|---|---|---|---|---|---|
+| **`pplx-decider:27b-q4_K_M`** | **16** | 1.00 / **0.49** | 0/43 | 1.00 / 0.95 | 296 s |
+| `pplx-decider:27b-q4_K_M` | 4 | 1.00 / 0.39 | 0/43 | 1.00 / 0.95 | 244 s |
+| `pplx-decider:27b-q4_K_M` | 1 | 1.00 / 0.37 | 0/43 | 0.90 / 0.90 | 480 s |
+| `clef-flash:9b` | 16 | 0.83 / 0.41 | **4/43** | 1.00 / 0.85 | 113 s |
+| `clef-flash:9b` | 1 | 1.00 / **0.08** | 0/43 | 1.00 / 0.85 | 157 s |
+| `d3` base Q4 | 16, 4 or 1 | `HTTP 400` | — | — | — |
+
+**Batch size is deliberately not a setting.** For the default model, smaller
+batches are worse on every count: recall drops from 0.49 to 0.37, a solo run
+misses one more secret and flags two clean claims as sensitive, and it is the
+slowest. For the 9B model, running one claim per request is "safe" only because
+it rejects 45 of the 49 supported claims. `d3` base answers `HTTP 400` at any
+batch size as long as the request carries the vault index — it only answers
+with the vault index removed, which is not a vetting request this skill sends.
+The figures are single runs: read the direction, not differences of a few cases.
 
 ### `markit`: the package name is a trap
 

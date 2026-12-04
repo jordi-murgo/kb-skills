@@ -161,11 +161,12 @@ CLAIMS_PER_REQUEST = 16
 MAX_BODY_BYTES = 60 * 1024
 DIMS = ("grounded", "durable", "duplicate", "sensitive")
 
-# The settled decision model (23 labelled cases, 2026-10-27): the only one
-# measured both safe (0/10 unsupported accepted) and usable batched (R 0.615).
+# The settled decision model: the only one measured both safe (0 unsupported
+# accepted) and usable batched. 23-case set, 2026-10-27: R 0.615. 92-case set,
+# 2026-12-04: P 1.00 / R 0.49, sensitive R 0.95; smaller batches score worse.
 # It is a custom GGUF on the host's Ollama, not in the public registry, so a
 # fresh host must import it — see kb-setup/references/tools-and-credentials.md.
-# Never default to clef-flash:9b, which accepted 2/10 unsupported claims.
+# Never default to clef-flash:9b, which accepted unsupported claims.
 DEFAULT_MODEL = "pplx-decider:27b-q4_K_M"
 
 # Per-axis thresholds. A single 0.5 cut for every axis is what the JevAgentHarness
