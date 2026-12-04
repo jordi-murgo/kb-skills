@@ -70,6 +70,11 @@ consume copies; changes that benefit every project belong here.
 - Event-type claims (releases, commits) take `skip_grounded` + `source`: the
   feed is the provenance, not a quote. Content claims keep the full axes.
 - Caps: 64 questions per request, 64 KiB body, batch ≤16 claims.
+- The default decision model is `pplx-decider:27b-q4_K_M`: the only one measured
+  both safe (0/10 unsupported accepted) and usable batched. It is a custom GGUF
+  on the endpoint host, **not** in the public Ollama registry — never swap the
+  default for a pullable but unsafe model (`clef-flash:9b` accepts 2/10).
+  An unknown model tag answers `404`, not `400`; `wiki-vet.py` names the model.
 
 ## Embeddings (wiki-search)
 
