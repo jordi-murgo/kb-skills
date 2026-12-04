@@ -161,6 +161,13 @@ CLAIMS_PER_REQUEST = 16
 MAX_BODY_BYTES = 60 * 1024
 DIMS = ("grounded", "durable", "duplicate", "sensitive")
 
+# The settled decision model (23 labelled cases, 2026-10-27): the only one
+# measured both safe (0/10 unsupported accepted) and usable batched (R 0.615).
+# It is a custom GGUF on the host's Ollama, not in the public registry, so a
+# fresh host must import it — see kb-setup/references/tools-and-credentials.md.
+# Never default to clef-flash:9b, which accepted 2/10 unsupported claims.
+DEFAULT_MODEL = "pplx-decider:27b-q4_K_M"
+
 # Per-axis thresholds. A single 0.5 cut for every axis is what the JevAgentHarness
 # paper identifies as the cause of a 19-point success loss: delegation without a
 # fitted threshold is worse than not delegating. The axes are also asymmetric on
@@ -269,8 +276,9 @@ def parse_args(argv):
     )
     parser.add_argument(
         "--model",
-        default=_CFG.get("model") or "clef-flash:9b",
-        help="systemone model tag (kb-config decisions.model, default clef-flash:9b).",
+        default=_CFG.get("model") or DEFAULT_MODEL,
+        help="systemone model tag (kb-config decisions.model, default "
+             f"{DEFAULT_MODEL}).",
     )
     parser.add_argument(
         "--endpoint",
@@ -469,6 +477,17 @@ def _failure_kind(exc) -> str:
     return "invalid response"
 
 
+def _failure_hint(exc, payload):
+    """What a 404 almost always means here. Never echoes URLs or bodies."""
+    if isinstance(exc, urllib.error.HTTPError) and exc.code == 404:
+        model = payload.get("model")
+        return (f" — model {model!r} is not served by this endpoint (Ollama answers 404, "
+                "not 400, for an unknown model tag). Run `ollama list` on the endpoint "
+                "host and set decisions.model to a decision-capable model you have "
+                "calibrated; never clef-flash, which accepts unsupported claims.")
+    return ""
+
+
 def call_systemone(endpoint, payload, question_ids, api_key=""):
     """POST one System One request and return {question_id: probability}.
 
@@ -507,7 +526,8 @@ def call_systemone(endpoint, payload, question_ids, api_key=""):
                 TimeoutError, ValueError, json.JSONDecodeError) as exc:
             last_error = _failure_kind(exc)
             if not is_transient_error(exc):
-                raise SystemExit(f"error: systemone call failed: {last_error}") from None
+                raise SystemExit(f"error: systemone call failed: {last_error}"
+                                 f"{_failure_hint(exc, payload)}") from None
             if attempt == 2:
                 break
     raise SystemExit(f"error: systemone call failed after retry: {last_error}")

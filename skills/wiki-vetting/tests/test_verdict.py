@@ -428,7 +428,7 @@ class TransportCase(unittest.TestCase):
         os.chdir(self._cwd)
         shutil.rmtree(self.vault, ignore_errors=True)
 
-    def run_call(self, script, endpoint, api_key=""):
+    def run_call(self, script, endpoint, api_key="", payload=None):
         transport = FakeTransport(script)
         original = self.module.make_opener
 
@@ -438,7 +438,7 @@ class TransportCase(unittest.TestCase):
         self.module.make_opener = fake_make_opener
         try:
             result = self.module.call_systemone(
-                endpoint, {"questions": {"q1": {}}}, ["q1"], api_key)
+                endpoint, payload or {"questions": {"q1": {}}}, ["q1"], api_key)
             return transport, result, None
         except SystemExit as exc:
             return transport, None, str(exc)
@@ -460,6 +460,30 @@ class TransportCase(unittest.TestCase):
         self.assertEqual(method, "POST")
         self.assertTrue(url.startswith("https://decision.example/v1/systemone"), url)
         self.assertEqual(headers.get("Authorization"), "Bearer sk-SENTINEL")
+
+    def test_404_names_the_model_and_how_to_check_it(self):
+        # Ollama answers 404, not 400, for an unknown model tag; the bare status
+        # sent users hunting for a missing route. The hint names the model and
+        # never echoes the URL or a bearer token.
+        _, _, error = self.run_call(
+            [FakeResponse(404, body=b"model not found")],
+            "https://decision.example", api_key="sk-SENTINEL",
+            payload={"model": "some-model:9b", "questions": {"q1": {}}})
+        self.assertIn("HTTP 404", error)
+        self.assertIn("'some-model:9b'", error)
+        self.assertIn("ollama list", error)
+        self.assertIn("clef-flash", error)
+        self.assertNotIn("SENTINEL", error)
+        self.assertNotIn("decision.example", error)
+        self.assertNotIn("model not found", error)
+
+    def test_other_statuses_carry_no_model_hint(self):
+        _, _, error = self.run_call(
+            [FakeResponse(401, body=b"unauthorized")],
+            "https://decision.example", api_key="sk-SENTINEL",
+            payload={"model": "some-model:9b", "questions": {"q1": {}}})
+        self.assertIn("HTTP 401", error)
+        self.assertNotIn("some-model", error)
 
     def test_no_bearer_when_unauthenticated(self):
         transport, result, _ = self.run_call(

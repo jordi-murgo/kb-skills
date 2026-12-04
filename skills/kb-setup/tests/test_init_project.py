@@ -418,11 +418,52 @@ class ConsumerTests(Base):
 
 
 class TemplateTests(unittest.TestCase):
-    def test_env_asset_matches_upstream_example_when_present(self):
-        upstream = REPO / ".env.example"
-        if upstream.exists():
-            self.assertEqual((KB_SETUP / "assets" / "env.example").read_text(),
-                             upstream.read_text())
+    """Upstream-facing guards. REPO is skills/; UPSTREAM is the kb-skills root
+    (absent when this skill was copied into a project on its own)."""
+
+    UPSTREAM = KB_SETUP.parents[1]
+    UNSAFE_DEFAULT = ("${WIKI_VET_MODEL:-clef-flash", 'or "clef-flash', "=clef-flash:9b")
+    CONFIG_SURFACES = (
+        "kb-config.example.yaml", ".env.example",
+        "skills/kb-setup/assets/env.example", "skills/kb-setup/references/kb-config-schema.md",
+        "skills/kb-setup/scripts/init-project.py",
+        "skills/wiki-vetting/scripts/wiki-vet.py", "skills/wiki-vetting/scripts/calibration.py",
+    )
+
+    def _in_upstream(self):
+        if not (self.UPSTREAM / "kb-config.example.yaml").is_file():
+            self.skipTest("standalone copy: upstream kb-skills root not present")
+
+    def test_env_asset_matches_upstream_example(self):
+        self._in_upstream()
+        upstream = self.UPSTREAM / ".env.example"
+        self.assertTrue(upstream.is_file(), "upstream .env.example missing")
+        self.assertEqual((KB_SETUP / "assets" / "env.example").read_text(),
+                         upstream.read_text())
+
+    def test_no_config_surface_defaults_to_clef_flash(self):
+        # clef-flash:9b accepted 2/10 unsupported claims on the labelled set; a
+        # default pointing at it hands every new vault the unsafe model.
+        self._in_upstream()
+        for rel in self.CONFIG_SURFACES:
+            text = (self.UPSTREAM / rel).read_text(encoding="utf-8")
+            for pattern in self.UNSAFE_DEFAULT:
+                with self.subTest(surface=rel, pattern=pattern):
+                    self.assertNotIn(pattern, text)
+
+    def test_questions_and_generated_config_use_the_calibrated_model(self):
+        r = run("questions")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("pplx-decider:27b-q4_K_M", json.loads(r.stdout)["decisions"]["model"])
+
+
+class DecisionDefaultTests(Base):
+    def test_generated_config_carries_the_calibrated_default(self):
+        self.write_answers({**ANSWERS, "decisions": True})
+        self.init()
+        config = (self.root / "kb-config.yaml").read_text()
+        self.assertIn("${WIKI_VET_MODEL:-pplx-decider:27b-q4_K_M}", config)
+        self.assertNotIn("clef-flash", config)
 
 
 if __name__ == "__main__":

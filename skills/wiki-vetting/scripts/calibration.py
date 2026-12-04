@@ -171,7 +171,7 @@ def main(argv=None):
              " (default holdout: the tuning side fixed the thresholds)",
     )
     parser.add_argument("--json", action="store_true", help="Machine-readable output.")
-    parser.add_argument("--model", default=_vet._CFG.get("model") or "clef-flash:9b")
+    parser.add_argument("--model", default=_vet._CFG.get("model") or _vet.DEFAULT_MODEL)
     parser.add_argument("--endpoint", default=_vet._CFG.get("endpoint") or "http://127.0.0.1:11434")
     parser.add_argument(
         "--api-key-env",

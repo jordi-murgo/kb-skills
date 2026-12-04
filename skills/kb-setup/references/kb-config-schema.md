@@ -75,7 +75,7 @@ code_search:
     - projects
 
 decisions:
-  model: ${WIKI_VET_MODEL:-clef-flash:9b}
+  model: ${WIKI_VET_MODEL:-pplx-decider:27b-q4_K_M}
   endpoint: ${WIKI_OLLAMA_URL:-http://127.0.0.1:11434}
 
 repos: {}

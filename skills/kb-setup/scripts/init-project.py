@@ -84,7 +84,7 @@ QUESTIONS = {
     },
     "decisions": {
         "_help": "Optional (wiki-vetting). true = defaults, an object, or null to omit.",
-        "model": "${WIKI_VET_MODEL:-clef-flash:9b}",
+        "model": "${WIKI_VET_MODEL:-pplx-decider:27b-q4_K_M}",
         "endpoint": "${WIKI_OLLAMA_URL:-http://127.0.0.1:11434}",
     },
     "repos": {
@@ -271,7 +271,7 @@ def validate(answers):
     d = _section(answers, "decisions")
     if d is not None:
         cfg["decisions"] = {
-            "model": _str(d, "model", "${WIKI_VET_MODEL:-clef-flash:9b}", "decisions"),
+            "model": _str(d, "model", "${WIKI_VET_MODEL:-pplx-decider:27b-q4_K_M}", "decisions"),
             "endpoint": _str(d, "endpoint", "${WIKI_OLLAMA_URL:-http://127.0.0.1:11434}",
                              "decisions"),
         }

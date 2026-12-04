@@ -33,7 +33,7 @@ installs anything and never prints a secret value — only whether one is set.
 | everything | `git` | macOS `xcode-select --install` · Linux `apt install git` · Windows `winget install Git.Git` | vault root is a git checkout; on Windows the Git-for-Windows shell is the easiest place to run the commands |
 | `wiki-lint`, `wiki-search` (BM25) | nothing else | — | fully offline, all platforms |
 | `wiki-search`, `code-search` (semantic) | an embedding endpoint | macOS `brew install ollama` · Linux `curl -fsSL https://ollama.com/install.sh \| sh` · Windows `winget install Ollama.Ollama`, then `ollama pull bge-m3` | or any OpenAI-compatible endpoint |
-| `wiki-vetting` (scores only) | a decision endpoint | `ollama pull <decision-model>` | optional: vetting degrades to manual review |
+| `wiki-vetting` (scores only) | a decision endpoint serving a calibrated `decision`-capable model | see **The decision model** below — the settled one is not in the public registry | optional: without it vetting degrades to manual review |
 | `doc-pipeline` | `markit` | `npm i -g @shiftlabs/markit` (all platforms) | **not the `markit` package** — see the trap below |
 | `doc-pipeline` (`.doc` only) | `textutil` (macOS) or `libreoffice` | macOS preinstalled · Linux `apt install libreoffice` · Windows `winget install TheDocumentFoundation.LibreOffice` | `.docx/.pdf/.pptx/.xlsx/.html/.epub` need none of this |
 | `doc-pipeline` (optional) | `pandoc` | macOS `brew install pandoc` · Linux `apt install pandoc` · Windows `winget install JohnMacFarlane.Pandoc` | reference rendering only |
@@ -58,6 +58,47 @@ enabled):
 ```bash
 pwsh -Command 'Install-Module Microsoft.Graph.Authentication, Microsoft.Graph.Users, Microsoft.Graph.Mail, Microsoft.Graph.Teams, Microsoft.Graph.Groups, Microsoft.Graph.Sites, Microsoft.Graph.Files -Scope CurrentUser -Force'
 ```
+
+### The decision model: not pullable, and the default matters
+
+`wiki-vetting` sends claims to a `/v1/systemone` endpoint. The model is a
+judgement call with a measured answer, not a preference. On the 23-case
+labelled set (`wiki-vetting/tests/calibration-set.json`, 2026-10-27), batched
+the way the skill actually calls it:
+
+| model | where | grounded P / R | worst unsupported score | unsupported accepted | batched |
+|---|---|---|---|---|---|
+| **`pplx-decider:27b-q4_K_M`** | own host | 1.00 / **0.615** | 0.305 | **0/10** | yes, 87 s |
+| `d3-turbo` | hosted (`decision.vllm-sr.ai`) | same verdicts as above | 0.209 | 0/10 | yes, 3.45 s — but prompts leave your machine |
+| `clef` (cloud) | Ollama cloud | 1.00 / 0.154 | 0.381 | 0/10 | yes, 2.5 s — 11 of 13 supported claims go to `review` |
+| `kev` 9B | local | 1.00 / 0.31 | 0.599 | 0/10 | 26 s, gains false positives on `sensitive` |
+| `d3` base Q4 | local | 1.00 / 0.46 (single claim only) | 0.174 | 0/10 | **cannot batch** |
+| `clef-flash:9b` | local | 0.80 / 0.308 | **0.912** | **2/10** | unsafe — never use |
+
+`pplx-decider:27b-q4_K_M` is the default in `kb-config.example.yaml` and in
+what `kb-setup` writes, and it is what every maintained vault runs. Two things
+to know before relying on it:
+
+- **It is not in the public Ollama registry.** `ollama pull pplx-decider…`
+  answers 404. It is a custom GGUF (Qwen3.5 architecture, 26.9B parameters,
+  Q4_K_M, about 17 GB on disk, `num_ctx 16384`) imported into the Ollama of
+  the host that serves it. A new host needs the same GGUF imported, on
+  Ollama ≥ 0.40.4 so the `decision` capability and `/v1/systemone` exist.
+- **An unknown model tag answers `HTTP 404`, not 400.** `wiki-vet.py` now says
+  so, naming the model; run `ollama list` on the endpoint host.
+
+Before trusting any other model, calibrate it on the labelled set — both runs,
+because batching is what breaks the small ones:
+
+```bash
+python3 .agents/skills/wiki-vetting/scripts/calibration.py \
+  --set .agents/skills/wiki-vetting/tests/calibration-set.json --model <tag>
+```
+
+Precision below 1.00 on `grounded` disqualifies a model outright: it accepts
+unsupported claims. A hosted endpoint additionally needs `decisions.api_key`
+(an environment-variable *name*, never the key) and sends claim text off the
+machine, so it is out when the claims are sensitive.
 
 ### `markit`: the package name is a trap
 
