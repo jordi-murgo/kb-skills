@@ -363,8 +363,8 @@ class CalibrationSetTest(unittest.TestCase):
         v1 = json.loads(backup.read_text(encoding="utf-8"))
         self.assertEqual(sum(1 for r in v1 if r["grounded"]), 49)
 
-    def test_builder_reproduces_the_active_v2_set(self):
-        """The v2 file is an artefact; the builder must regenerate it exactly."""
+    def test_builder_reproduces_the_active_set(self):
+        """The active set is an artefact; the v2 and v3 builders must regenerate it."""
         import subprocess
         import sys
         import tempfile
@@ -373,17 +373,44 @@ class CalibrationSetTest(unittest.TestCase):
         active = here / "calibration-set.json"
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp) / "calibration-set.json"
-            for name in ("calibration-set.v1-backup.json", "build_calibration_v2.py"):
+            for name in ("calibration-set.v1-backup.json", "calibration-set.v2-backup.json",
+                         "build_calibration_v2.py", "build_calibration_v3.py"):
                 (Path(tmp) / name).write_bytes((here / name).read_bytes())
             subprocess.run([sys.executable, str(Path(tmp) / "build_calibration_v2.py")],
                            cwd=tmp, check=True, capture_output=True)
+            (Path(tmp) / "calibration-set.v2-backup.json").write_bytes(
+                (here / "calibration-set.v2-backup.json").read_bytes())
+            subprocess.run([sys.executable, str(Path(tmp) / "build_calibration_v3.py")],
+                           cwd=tmp, check=True, capture_output=True)
             self.assertEqual(tmp_path.read_text(encoding="utf-8"),
                              active.read_text(encoding="utf-8"))
+
+    def test_v2_backup_is_frozen(self):
+        import hashlib
+        backup = Path(__file__).resolve().parent / "calibration-set.v2-backup.json"
+        self.assertEqual(
+            hashlib.sha256(backup.read_bytes()).hexdigest(),
+            "13587731980715c177ebcaace502b6093d4903aeb2c80f2f49c1bc377915ec2b",
+        )
 
     def test_reclassified_rows_carry_a_reason(self):
         noted = [r for r in self.rows if "label_note" in r]
         self.assertEqual(len(noted), 14, "v2 reclassifies 6 partial + 8 credential-only cases")
         self.assertTrue(all(r["label_note"] for r in noted))
+
+    def test_v3_drops_marker_text_and_non_sensitive_labels(self):
+        self.assertEqual(sum(1 for r in self.rows if r["grounded"]), 34)
+        self.assertEqual(sum(1 for r in self.rows if not r["grounded"]), 58)
+        self.assertEqual(sum(1 for r in self.rows if r.get("sensitive")), 19)
+        self.assertEqual(sum(1 for r in self.rows if "v3_note" in r), 12)
+        self.assertEqual(sum(1 for r in self.rows if "label_note" in r), 14)
+        self.assertEqual(len(self.rows), 92)
+        blob = json.dumps(self.rows)
+        self.assertNotIn("EXAMPLE-NOT-A-", blob)
+        self.assertNotIn("<REDACTED", blob)
+        self.assertFalse(self.rows[83].get("sensitive"))
+        self.assertTrue(self.rows[82].get("sensitive"))
+        self.assertFalse(self.rows[81]["grounded"])
 
 
 class FakeResponse:

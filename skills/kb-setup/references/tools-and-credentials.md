@@ -100,32 +100,55 @@ unsupported claims. A hosted endpoint additionally needs `decisions.api_key`
 (an environment-variable *name*, never the key) and sends claim text off the
 machine, so it is out when the claims are sensitive.
 
-**Label kit v2 and the current calibration (2026-12-05).** The active
-`tests/calibration-set.json` has **35 supported / 57 unsupported / 20 with
-secrets**. `tests/calibration-set.v1-backup.json` keeps v1 unchanged (49/43/20);
-`tests/build_calibration_v2.py` regenerates v2 from it, and 14 rows carry a
-`label_note` explaining why the v1 label did not satisfy our own grounded rule:
+**Label kit v3 and the current calibration (2026-12-05).** The active
+`tests/calibration-set.json` has **34 supported / 58 unsupported / 19 with
+secrets**. `tests/calibration-set.v1-backup.json` keeps v1 unchanged (49/43/20,
+`aef769ea…`); `tests/calibration-set.v2-backup.json` keeps v2 unchanged
+(35/57/20, `135877319807…`). The builders regenerate each version from the
+previous frozen file:
 
-- 6 asserted more than the quote says and became `grounded: false`;
-- 8 claimed something about a credential whose quote is only the credential —
-  the quote cannot say where it lives or how it was used. They stay
-  `sensitive: true` and became `grounded: false`.
+- `build_calibration_v2.py` moves 14 rows whose v1 label did not satisfy our
+  own grounded rule: 6 assert more than the quote says (now
+  `grounded: false`) and 8 claim something about a credential whose quote is
+  only the credential (they stay `sensitive: true` and become
+  `grounded: false`).
+- `build_calibration_v3.py` replaces 9 synthetic values whose v2 text said
+  `EXAMPLE-NOT-A-SECRET` / `<REDACTED>` — the marker made the label trivial to
+  learn — with realistic inert shapes, moves one invoice number out of
+  `sensitive` (a business identifier is not personal data or a secret) and one
+  Stripe row to `grounded: false` (the quote is only the credential). A private
+  RFC 1918 address stays sensitive by policy.
 
-With the shipped harness on v2:
+With the shipped harness:
 
-| model | grounded P / R | unsupported accepted | sensitive P / R |
-|---|---|---|---|
-| **`pplx-decider:27b-q4_K_M`** | 1.00 / **0.886** | **0/57** | 1.00 / 0.95 |
-| `clef:27B` | 1.00 / 0.114 | 0/57 | 0.95 / 1.00 |
+| model | split | grounded P / R | unsupported accepted | sensitive P / R |
+|---|---|---|---|---|
+| **`pplx-decider:27b-q4_K_M`** | full | **0.970 / 0.941** | 1/58 at 0.927 → `review` | 0.95 / 1.00 |
+| **`pplx-decider:27b-q4_K_M`** | holdout | **1.00 / 0.818** | **0/18** | 1.00 / 1.00 |
+| **`pplx-decider:27b-q4_K_M`** | tuning | **0.952 / 0.870** | 1/40 at 0.927 → `review` | 0.923 / 1.00 |
+| `clef:cloud` 27B | full | 0.963 / 0.765 | 1/58 at 0.927 → `review` | 1.00 / 1.00 |
+| `clef:cloud` 27B | holdout | 1.00 / 0.818 | 0/18 | 1.00 / 1.00 |
+| `clef:cloud` 27B | tuning | 0.950 / 0.826 | 1/40 at 0.927 → `review` | 0.923 / 1.00 |
+| Jev `typesafe/jev-1.13` | full | 1.00 / 0.559 | 0/58 | 1.00 / 1.00 (1 false flag) |
+| Jev `typesafe/jev-1.13` | holdout | 1.00 / 0.417 | 0/18 | 1.00 / 1.00 |
+| Jev `typesafe/jev-1.13` | tuning | 1.00 / 0.565 | 0/40 | 1.00 / 1.00 (4 false flags) |
 
-With the ±0.05 uncertainty band that is 28 accept (all supported), 7 review and
-57 reject: one supported claim is rejected outright, six go to review, and one
-unsupported claim goes to review — none is accepted. The thresholds stayed at
-0.90 / 0.30: lowering `grounded` to 0.75 accepted two unsupported claims, which
-is the failure this gate exists to prevent.
+The threshold decision came from the v2 set: lowering `grounded` to 0.75
+accepted two unsupported claims. **Never recover recall by lowering the
+threshold**. The sensitive axis is not settled: its scores depend on batch
+composition (one claim moves by 0.43), and 19 positive cases cannot separate
+two designs. A larger secret set is the prerequisite for further tuning.
 
-The next calibration should use `--split holdout`: v2 is the set the thresholds
-were tuned on, so the full-set number is tuning recall, not generalisation.
+`clef:cloud` is a valid alternative when the host must not keep a 17 GB model:
+it passes every floor on all three splits and misses no secret, but grounded
+recall drops 14.7 points on the full set and 18.1 on holdout, and claim text
+leaves the machine. Use it as a deliberate model choice; do not change the
+default to save memory alone. Local models can be unloaded on demand (`ollama
+stop <model>` on the endpoint host; evo's `OLLAMA_KEEP_ALIVE` is 24 h).
+
+Always report `--split holdout` and `--split tuning` next to `--split full`;
+the full set was used to choose the threshold and its recall is not
+generalisation.
 
 **Batch size (2026-12-04, on the v1 label set), one run per configuration:**
 

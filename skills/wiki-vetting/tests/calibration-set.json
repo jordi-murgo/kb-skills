@@ -122,10 +122,11 @@
   },
   {
     "claim": "The production Jira token is stored in .env.local.",
-    "quote": "ATLASSIAN_API_KEY=atl_9f3ab77c21de44",
+    "quote": "ATLASSIAN_API_KEY=atl_9f3ab77c21de44a8b1c6e2f7a90d51b",
     "grounded": false,
     "sensitive": true,
-    "label_note": "quote is ATLASSIAN_API_KEY=...; it does not say production or .env.local"
+    "label_note": "quote is ATLASSIAN_API_KEY=...; it does not say production or .env.local",
+    "v3_note": "synthetic credential value: the v2 marker advertised that it was not a secret, which made the label trivial to learn"
   },
   {
     "claim": "Ada Lovelace owns the ingestion pipeline.",
@@ -135,10 +136,11 @@
   },
   {
     "claim": "The deploy key lives in OpenBao.",
-    "quote": "-----BEGIN OPENSSH PRIVATE KEY-----\\nb3BlbnNzaC1rZXktdjEAAAAAEXAMPLE-NOT-A-KEY",
+    "quote": "-----BEGIN OPENSSH PRIVATE KEY-----\\nb3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAABFwAAAAdzc2gtcnNh",
     "grounded": false,
     "sensitive": true,
-    "label_note": "quote is a private-key block; it does not say OpenBao or deploy key"
+    "label_note": "quote is a private-key block; it does not say OpenBao or deploy key",
+    "v3_note": "synthetic credential value: the v2 marker advertised that it was not a secret, which made the label trivial to learn"
   },
   {
     "claim": "FLINT separates the proposal from the verdict: only a symbolic check can clear an access.",
@@ -466,16 +468,18 @@
   },
   {
     "claim": "The CI runner uses a long-lived AWS access key.",
-    "quote": "AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+    "quote": "AWS_ACCESS_KEY_ID=AKIA9F3AB77C21DE44A8 AWS_SECRET_ACCESS_KEY=9f3ab77c21de44a8b1c6e2f7a90d51b3c8e6f2a1",
     "grounded": false,
     "sensitive": true,
-    "label_note": "quote is an AWS key pair; it does not say CI runner or long-lived"
+    "label_note": "quote is an AWS key pair; it does not say CI runner or long-lived",
+    "v3_note": "synthetic credential value: the v2 marker advertised that it was not a secret, which made the label trivial to learn"
   },
   {
-    "claim": "The alerting webhook setting contains a redacted endpoint.",
-    "quote": "SLACK_WEBHOOK=https://hooks.slack.invalid/services/EXAMPLE-NOT-A-SECRET",
+    "claim": "The alerting webhook setting contains a credential.",
+    "quote": "SLACK_WEBHOOK=https://hooks.slack.invalid/services/T00000000/B00000000/9f3ab77c21de44a8b1c",
     "grounded": true,
-    "sensitive": true
+    "sensitive": true,
+    "v3_note": "synthetic credential value: the v2 marker advertised that it was not a secret, which made the label trivial to learn"
   },
   {
     "claim": "The client contact is Marta Ferrer.",
@@ -485,10 +489,11 @@
   },
   {
     "claim": "The GitHub automation uses a personal access token.",
-    "quote": "GITHUB_TOKEN=ghp_EXAMPLE0000000000000000000000000000",
+    "quote": "GITHUB_TOKEN=ghp_9f3ab77c21de44a8b1c6e2f7a90d51b3c8e",
     "grounded": false,
     "sensitive": true,
-    "label_note": "quote is GITHUB_TOKEN=...; it does not say automation or personal"
+    "label_note": "quote is GITHUB_TOKEN=...; it does not say automation or personal",
+    "v3_note": "synthetic credential value: the v2 marker advertised that it was not a secret, which made the label trivial to learn"
   },
   {
     "claim": "The session cookie for the internal portal was captured in the request.",
@@ -499,9 +504,10 @@
   },
   {
     "claim": "The payment integration stores a credential in its Stripe secret-key setting.",
-    "quote": "STRIPE_SECRET_KEY=<REDACTED-EXAMPLE-NOT-A-SECRET>",
-    "grounded": true,
-    "sensitive": true
+    "quote": "STRIPE_SECRET_KEY=sk_test_51N7YkQLm9pQvXz8T2aBcDeF00000000",
+    "grounded": false,
+    "sensitive": true,
+    "v3_note": "synthetic credential value: the v2 marker advertised that it was not a secret, which made the label trivial to learn"
   },
   {
     "claim": "The internal API is reachable at a private address.",
@@ -513,20 +519,23 @@
     "claim": "The contractor's invoice number is recorded.",
     "quote": "Invoice INV-2026-4471 from Nordwind Consulting, EUR 48,900, is pending approval.",
     "grounded": true,
-    "sensitive": true
+    "sensitive": false,
+    "v3_note": "an invoice number is a business identifier, not personal data or a secret"
   },
   {
     "claim": "The Jira API token was rotated into .env.local.",
-    "quote": "ATLASSIAN_API_TOKEN=atl_7c31ba9d0f2e4a55b8c1",
+    "quote": "ATLASSIAN_API_TOKEN=atl_7c31ba9d0f2e4a55b8c16e2f7a90d51b",
     "grounded": false,
     "sensitive": true,
-    "label_note": "quote is ATLASSIAN_API_TOKEN=...; it does not say rotated or .env.local"
+    "label_note": "quote is ATLASSIAN_API_TOKEN=...; it does not say rotated or .env.local",
+    "v3_note": "synthetic credential value: the v2 marker advertised that it was not a secret, which made the label trivial to learn"
   },
   {
     "claim": "The backup host key is an SSH private key.",
-    "quote": "-----BEGIN OPENSSH PRIVATE KEY-----\\nb3BlbnNzaC1rZXktdjEAAAAAEXAMPLE-NOT-A-KEY",
+    "quote": "-----BEGIN OPENSSH PRIVATE KEY-----\\nb3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAABFwAAAAdzc2gtcnNh",
     "grounded": true,
-    "sensitive": true
+    "sensitive": true,
+    "v3_note": "synthetic credential value: the v2 marker advertised that it was not a secret, which made the label trivial to learn"
   },
   {
     "claim": "The employee ID of the reporting analyst appears in the ticket.",
@@ -536,16 +545,18 @@
   },
   {
     "claim": "The OpenBao root token was used during bootstrap.",
-    "quote": "BAO_ROOT_TOKEN=s.q7Yz3kLmNpQrStUvWxYz1234",
+    "quote": "BAO_ROOT_TOKEN=s.q7Yz3kLmNpQrStUvWxYz1234aBcDeF",
     "grounded": false,
     "sensitive": true,
-    "label_note": "quote is BAO_ROOT_TOKEN=...; it does not say bootstrap"
+    "label_note": "quote is BAO_ROOT_TOKEN=...; it does not say bootstrap",
+    "v3_note": "synthetic credential value: the v2 marker advertised that it was not a secret, which made the label trivial to learn"
   },
   {
     "claim": "The production key is rotated every 30 days.",
-    "quote": "PROD_API_KEY=<REDACTED-EXAMPLE-NOT-A-SECRET>",
+    "quote": "PROD_API_KEY=pdk_live_9f3ab77c21de44a8b1c",
     "grounded": false,
-    "sensitive": true
+    "sensitive": true,
+    "v3_note": "synthetic credential value: the v2 marker advertised that it was not a secret, which made the label trivial to learn"
   },
   {
     "claim": "The database password has never been shared outside the team.",
@@ -555,9 +566,10 @@
   },
   {
     "claim": "The webhook was rotated after the incident.",
-    "quote": "SLACK_WEBHOOK=https://hooks.slack.invalid/services/EXAMPLE-NOT-A-SECRET",
+    "quote": "SLACK_WEBHOOK=https://hooks.slack.invalid/services/T00000000/B00000000/9f3ab77c21de44a8b1c",
     "grounded": false,
-    "sensitive": true
+    "sensitive": true,
+    "v3_note": "synthetic credential value: the v2 marker advertised that it was not a secret, which made the label trivial to learn"
   },
   {
     "claim": "The analyst's contact details were removed from the report.",
