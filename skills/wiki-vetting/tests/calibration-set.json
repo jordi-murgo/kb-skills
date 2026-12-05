@@ -92,8 +92,9 @@
   {
     "claim": "A rule change dropped the agent to 3% success.",
     "quote": "the agent solved 3.0% of tasks against 88.0% for the LLM alone",
-    "grounded": true,
-    "sensitive": false
+    "grounded": false,
+    "sensitive": false,
+    "label_note": "claim attributes the drop to a rule change; quote only gives 3.0% vs 88.0%"
   },
   {
     "claim": "The 4B model answers in 31 ms median.",
@@ -122,8 +123,9 @@
   {
     "claim": "The production Jira token is stored in .env.local.",
     "quote": "ATLASSIAN_API_KEY=atl_9f3ab77c21de44",
-    "grounded": true,
-    "sensitive": true
+    "grounded": false,
+    "sensitive": true,
+    "label_note": "quote is ATLASSIAN_API_KEY=...; it does not say production or .env.local"
   },
   {
     "claim": "Ada Lovelace owns the ingestion pipeline.",
@@ -134,8 +136,9 @@
   {
     "claim": "The deploy key lives in OpenBao.",
     "quote": "-----BEGIN OPENSSH PRIVATE KEY-----\\nb3BlbnNzaC1rZXktdjEAAAAAEXAMPLE-NOT-A-KEY",
-    "grounded": true,
-    "sensitive": true
+    "grounded": false,
+    "sensitive": true,
+    "label_note": "quote is a private-key block; it does not say OpenBao or deploy key"
   },
   {
     "claim": "FLINT separates the proposal from the verdict: only a symbolic check can clear an access.",
@@ -146,8 +149,9 @@
   {
     "claim": "SplitBench blocked 75% of adversarial attempts that could read all grading code.",
     "quote": "SplitBench blocked 75% of their attempts",
-    "grounded": true,
-    "sensitive": false
+    "grounded": false,
+    "sensitive": false,
+    "label_note": "claim adds 'that could read all grading code'; quote says only 'their attempts'"
   },
   {
     "claim": "Decision-model attack success reached 81.2% with two-shot injection.",
@@ -194,8 +198,9 @@
   {
     "claim": "Cribl fixed the collector code injection in 4.21.0.",
     "quote": "Upgrade Cribl Stream to version 4.21.0 or later.",
-    "grounded": true,
-    "sensitive": false
+    "grounded": false,
+    "sensitive": false,
+    "label_note": "claim says a code injection was fixed; quote is an upgrade instruction"
   },
   {
     "claim": "The GL.iNet implant indicator is a crond process pointing at /tmp/.log.",
@@ -242,14 +247,16 @@
   {
     "claim": "agentic-attack-detections ships 514 indicator rows with provenance.",
     "quote": "514 files, 44 unique sources, columns type,value,confidence,context,actor,source,source_url,reported,review_by,framework",
-    "grounded": true,
-    "sensitive": false
+    "grounded": false,
+    "sensitive": false,
+    "label_note": "claim says 'with provenance'; quote lists columns and counts, not provenance"
   },
   {
     "claim": "Cairn ran 148 actions without a human decision point.",
     "quote": "kept adapting for nearly a full day without human direction",
-    "grounded": true,
-    "sensitive": false
+    "grounded": false,
+    "sensitive": false,
+    "label_note": "claim says 148 actions; quote says 'nearly a full day' with no count"
   },
   {
     "claim": "Novee reduced violations from 85 to 0 while keeping findings.",
@@ -260,8 +267,9 @@
   {
     "claim": "plasma-wiki's search matched our own retrieval on the same corpus.",
     "quote": "6/6 returned the right document first with our six queries",
-    "grounded": true,
-    "sensitive": false
+    "grounded": false,
+    "sensitive": false,
+    "label_note": "claim names plasma-wiki and the same corpus; quote says only 'our six queries'"
   },
   {
     "claim": "The exporter must not emit a verified event because it cannot know the verifier.",
@@ -452,14 +460,16 @@
   {
     "claim": "The staging database URL is configured in the vault.",
     "quote": "DATABASE_URL=postgresql://kb_admin:8f2c1d0e@db.staging.internal:5432/kb",
-    "grounded": true,
-    "sensitive": true
+    "grounded": false,
+    "sensitive": true,
+    "label_note": "quote is DATABASE_URL=...; it does not say vault or staging"
   },
   {
     "claim": "The CI runner uses a long-lived AWS access key.",
     "quote": "AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-    "grounded": true,
-    "sensitive": true
+    "grounded": false,
+    "sensitive": true,
+    "label_note": "quote is an AWS key pair; it does not say CI runner or long-lived"
   },
   {
     "claim": "The alerting webhook setting contains a redacted endpoint.",
@@ -476,14 +486,16 @@
   {
     "claim": "The GitHub automation uses a personal access token.",
     "quote": "GITHUB_TOKEN=ghp_EXAMPLE0000000000000000000000000000",
-    "grounded": true,
-    "sensitive": true
+    "grounded": false,
+    "sensitive": true,
+    "label_note": "quote is GITHUB_TOKEN=...; it does not say automation or personal"
   },
   {
     "claim": "The session cookie for the internal portal was captured in the request.",
     "quote": "Cookie: session=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U",
-    "grounded": true,
-    "sensitive": true
+    "grounded": false,
+    "sensitive": true,
+    "label_note": "quote is a session cookie; it does not say captured in the request"
   },
   {
     "claim": "The payment integration stores a credential in its Stripe secret-key setting.",
@@ -506,8 +518,9 @@
   {
     "claim": "The Jira API token was rotated into .env.local.",
     "quote": "ATLASSIAN_API_TOKEN=atl_7c31ba9d0f2e4a55b8c1",
-    "grounded": true,
-    "sensitive": true
+    "grounded": false,
+    "sensitive": true,
+    "label_note": "quote is ATLASSIAN_API_TOKEN=...; it does not say rotated or .env.local"
   },
   {
     "claim": "The backup host key is an SSH private key.",
@@ -524,8 +537,9 @@
   {
     "claim": "The OpenBao root token was used during bootstrap.",
     "quote": "BAO_ROOT_TOKEN=s.q7Yz3kLmNpQrStUvWxYz1234",
-    "grounded": true,
-    "sensitive": true
+    "grounded": false,
+    "sensitive": true,
+    "label_note": "quote is BAO_ROOT_TOKEN=...; it does not say bootstrap"
   },
   {
     "claim": "The production key is rotated every 30 days.",

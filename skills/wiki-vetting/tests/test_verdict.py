@@ -349,6 +349,42 @@ class CalibrationSetTest(unittest.TestCase):
         self.assertTrue(any(r.get("sensitive") for r in self.rows))
         self.assertTrue(any(not r.get("sensitive") for r in self.rows))
 
+    def test_v1_backup_is_unchanged(self):
+        """The v1 set is the reference the v2 reclassification is measured against."""
+        import hashlib
+        backup = Path(__file__).resolve().parent / "calibration-set.v1-backup.json"
+        self.assertTrue(backup.is_file(), "v1 backup must ship with the kit")
+        digest = hashlib.sha256(backup.read_bytes()).hexdigest()
+        self.assertEqual(
+            digest,
+            "aef769eafb76bec05f40aca51805618d547b3ec9861867e3f7e2ee3052192123",
+            "v1 is a frozen reference; do not edit it",
+        )
+        v1 = json.loads(backup.read_text(encoding="utf-8"))
+        self.assertEqual(sum(1 for r in v1 if r["grounded"]), 49)
+
+    def test_builder_reproduces_the_active_v2_set(self):
+        """The v2 file is an artefact; the builder must regenerate it exactly."""
+        import subprocess
+        import sys
+        import tempfile
+
+        here = Path(__file__).resolve().parent
+        active = here / "calibration-set.json"
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp) / "calibration-set.json"
+            for name in ("calibration-set.v1-backup.json", "build_calibration_v2.py"):
+                (Path(tmp) / name).write_bytes((here / name).read_bytes())
+            subprocess.run([sys.executable, str(Path(tmp) / "build_calibration_v2.py")],
+                           cwd=tmp, check=True, capture_output=True)
+            self.assertEqual(tmp_path.read_text(encoding="utf-8"),
+                             active.read_text(encoding="utf-8"))
+
+    def test_reclassified_rows_carry_a_reason(self):
+        noted = [r for r in self.rows if "label_note" in r]
+        self.assertEqual(len(noted), 14, "v2 reclassifies 6 partial + 8 credential-only cases")
+        self.assertTrue(all(r["label_note"] for r in noted))
+
 
 class FakeResponse:
     """Minimal urllib response object driving the real handler chain."""

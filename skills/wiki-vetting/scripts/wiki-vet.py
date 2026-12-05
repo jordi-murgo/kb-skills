@@ -162,8 +162,9 @@ MAX_BODY_BYTES = 60 * 1024
 DIMS = ("grounded", "durable", "duplicate", "sensitive")
 
 # The settled decision model: the only one measured both safe (0 unsupported
-# accepted) and usable batched. 23-case set, 2026-10-27: R 0.615. 92-case set,
-# 2026-12-04: P 1.00 / R 0.49, sensitive R 0.95; smaller batches score worse.
+# accepted) and usable batched. With the current label kit v2 (35 supported /
+# 57 unsupported / 20 secrets): grounded P 1.00 / R 0.886, FPR 0, sensitive R
+# 0.95 — and every accept is a supported claim.
 # It is a custom GGUF on the host's Ollama, not in the public registry, so a
 # fresh host must import it — see kb-setup/references/tools-and-credentials.md.
 # Never default to clef-flash:9b, which accepted unsupported claims.
@@ -196,12 +197,9 @@ DEFAULT_BAND = 0.05
 
 INSTRUCTIONS = {
     "grounded": (
-        "Decide whether the verbatim quote directly supports the claim's full "
-        "substance. Answer true only if the quote explicitly states what the "
-        "claim asserts; answer false if the quote is absent, unrelated, covers "
-        "only part of the claim, or is too vague to verify it.",
-        "The quote explicitly states the substance of the claim.",
-        "The quote is missing, unrelated, partial, or too vague.",
+        "Does the quote state the claim?",
+        "The quote says what the claim says.",
+        "The quote does not say it.",
     ),
     "durable": (
         "Decide whether this claim will still matter roughly a month from now. "

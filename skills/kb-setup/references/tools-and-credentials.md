@@ -100,8 +100,34 @@ unsupported claims. A hosted endpoint additionally needs `decisions.api_key`
 (an environment-variable *name*, never the key) and sends claim text off the
 machine, so it is out when the claims are sensitive.
 
-**Re-measured on 2026-12-04**, after the labelled set grew to 92 cases (49
-supported, 43 unsupported, 20 with secrets), one run per configuration:
+**Label kit v2 and the current calibration (2026-12-05).** The active
+`tests/calibration-set.json` has **35 supported / 57 unsupported / 20 with
+secrets**. `tests/calibration-set.v1-backup.json` keeps v1 unchanged (49/43/20);
+`tests/build_calibration_v2.py` regenerates v2 from it, and 14 rows carry a
+`label_note` explaining why the v1 label did not satisfy our own grounded rule:
+
+- 6 asserted more than the quote says and became `grounded: false`;
+- 8 claimed something about a credential whose quote is only the credential —
+  the quote cannot say where it lives or how it was used. They stay
+  `sensitive: true` and became `grounded: false`.
+
+With the shipped harness on v2:
+
+| model | grounded P / R | unsupported accepted | sensitive P / R |
+|---|---|---|---|
+| **`pplx-decider:27b-q4_K_M`** | 1.00 / **0.886** | **0/57** | 1.00 / 0.95 |
+| `clef:27B` | 1.00 / 0.114 | 0/57 | 0.95 / 1.00 |
+
+With the ±0.05 uncertainty band that is 28 accept (all supported), 7 review and
+57 reject: one supported claim is rejected outright, six go to review, and one
+unsupported claim goes to review — none is accepted. The thresholds stayed at
+0.90 / 0.30: lowering `grounded` to 0.75 accepted two unsupported claims, which
+is the failure this gate exists to prevent.
+
+The next calibration should use `--split holdout`: v2 is the set the thresholds
+were tuned on, so the full-set number is tuning recall, not generalisation.
+
+**Batch size (2026-12-04, on the v1 label set), one run per configuration:**
 
 | model | claims per request | grounded P / R | unsupported accepted | sensitive P / R | time |
 |---|---|---|---|---|---|
