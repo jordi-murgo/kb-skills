@@ -13,6 +13,7 @@ The canonical top-level sections are:
 | `decisions` | `wiki-vetting` | Optional; defaults are local |
 | `repos` | `wiki-git-ingest` | Watching repositories |
 | `onboarding` | `kb-onboarding` | Building onboarding paths; no built-in roles |
+| `language` | `wiki-lint` language gate | Optional; `official` enables the check |
 
 Use this shape; omit optional sections rather than inventing alternative keys:
 
@@ -85,6 +86,16 @@ onboarding:
     dev:
       paths: [concepts, decisions]
       tags: [dev, architecture]
+
+language:
+  official: ca
+  require_lang_field: false  # true after migrating lang: frontmatter
+  min_words: 40
+  max_foreign_ratio: 0.15
+  exempt:
+    - path: wiki/sources/foreign-report.md
+      lang: en
+      reason: source notes stay in the source language
 ```
 
 `embeddings.source_dirs` is a non-empty list of vault-relative directories.
@@ -95,6 +106,12 @@ Git-ignored Markdown is excluded and a missing configured directory makes
 `onboarding.roles.<role>` takes `paths` (wiki-relative folders or pages, which
 must exist) and/or `tags`; a page is in scope when it matches either. A missing
 section, role or path makes `onboarding-path.py` stop with the key in the error.
+
+`language.official` is an ISO 639-1 code (`ca`, `es`, `en`, optionally a
+regional variant). `language.exempt` entries need a vault-relative `path`, a
+`lang` and a non-empty `reason`; an exempt page must still declare that `lang`.
+`language.min_words` (default 40) pages are skipped, not passed, and
+`language.max_foreign_ratio` (default 0.15) is the mixed-language limit.
 
 `code_search` indexes code and configuration, not Markdown by default. It
 accepts `source_dirs`, `extensions`, `model` and `endpoint`; model and endpoint

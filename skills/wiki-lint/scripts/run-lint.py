@@ -85,6 +85,7 @@ CHECKS = [
     ("lint-tag-taxonomy.py", "Tag Vocabulary"),
     ("lint-misplaced-pages.py", "Misplaced Pages"),
     ("lint-path-citations.py", "Path Citations"),
+    ("lint-language.py", "Official Language"),
 ]
 
 

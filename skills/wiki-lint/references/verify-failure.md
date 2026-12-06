@@ -47,6 +47,32 @@ cd / && rm -rf "$T"
   `cp kb-config.yaml /tmp/bak` first and restore after. A check that passes on a
   synthetic fixture and explodes on 300 real pages is not done.
 
+## Official-language gate (lint-language.py)
+
+Use a vault copy and a minimal `language` section; one fault per fresh copy:
+
+```yaml
+language:
+  official: ca
+  min_words: 10
+  require_lang_field: false  # migrate existing pages before making it true
+  exempt:
+    - path: wiki/sources/foreign.md
+      lang: en
+      reason: source language preserved
+```
+
+- A page with Spanish text in a `ca` project must exit 1.
+- With `require_lang_field: true`, a page with no `lang` must exit 1. On a vault
+  whose pages predate the contract, expect many findings: migrate `lang:` first
+  or start with it false. A gate that only reports missing declarations is not
+  yet checking prose.
+- An exempt page must carry the exempt `lang`; a missing or wrong field still
+  fails. A page below `min_words` reports `skipped`, never `pass`.
+- `run-lint.py --no-report` must show `Official Language` failing on the fault
+  and passing after removing it; an unconfigured vault must print
+  `SKIP: no language.official configured in kb-config.yaml` and exit 0.
+
 ## Evidence worth reporting
 
 Actual stdout and exit code per case: fault → 1, clean → 0, unconfigured →

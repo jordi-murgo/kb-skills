@@ -25,10 +25,11 @@ python3 .agents/skills/wiki-lint/scripts/run-lint.py           # human report
 python3 .agents/skills/wiki-lint/scripts/run-lint.py --json    # pipelines
 ```
 
-Exit `1` if any check fails. Checks: ten, enumerated in `wiki-lint/SKILL.md` § Lint Checks
+Exit `1` if any check fails. Checks: twelve, enumerated in `wiki-lint/SKILL.md` § Lint Checks
 (`lint-dead-links.py`, `lint-orphans.py`,
 `lint-frontmatter.py`, `lint-contradictions.py`, `lint-relations.py`, `lint-empty-sections.py`,
-`lint-citations.py`, `lint-stale-citations.py`, `lint-tag-taxonomy.py`, `lint-misplaced-pages.py`).
+`lint-citations.py`, `lint-stale-citations.py`, `lint-tag-taxonomy.py`, `lint-misplaced-pages.py`,
+`lint-path-citations.py`, `lint-language.py`).
 
 ### Verify a gate before trusting it
 

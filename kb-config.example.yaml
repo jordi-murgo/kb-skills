@@ -260,6 +260,26 @@ repos:
   #my-spike:
   #  path: ../my-project-spike
 
+# --- official language (wiki-lint: lint-language) ---
+# Optional: without `official` the check skips. With it, every non-exempt page
+# must declare `lang:` equal to the official language (or to its exemption) and
+# its prose must score as that language. Same text, same verdict — no decision
+# model sits in this publication gate.
+#
+# `min_words` pages below the threshold are skipped, not passed. `exempt`
+# entries need a path, a language and a reason: use them for source notes that
+# must stay in the source language, not for missing lang fields.
+#
+#language:
+#  official: ca
+#  require_lang_field: false   # true once every page has lang:
+#  min_words: 40
+#  max_foreign_ratio: 0.15
+#  exempt:
+#    - path: wiki/sources/foreign-report.md
+#      lang: en
+#      reason: source notes stay in the source language
+
 # --- tag vocabulary (wiki-lint: lint-tag-taxonomy) ---
 # Optional: without this section the check skips. With a vocabulary, any page
 # tag outside it is a lint finding — and off-vocabulary tags whose normalized

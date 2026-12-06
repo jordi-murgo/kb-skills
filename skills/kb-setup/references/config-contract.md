@@ -28,6 +28,7 @@ The canonical top-level sections are:
 | `code_search` | `code-search` | Optional; independent code index |
 | `decisions` | `wiki-vetting` | Optional; defaults are local |
 | `repos` | `wiki-git-ingest` | Watching repositories |
+| `language` | `wiki-lint` official-language gate | Optional; enabled by `language.official` |
 
 Use this shape; omit optional sections rather than inventing alternative keys:
 

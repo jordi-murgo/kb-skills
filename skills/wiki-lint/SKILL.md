@@ -19,9 +19,10 @@ Run lint after every 10-15 ingests, or weekly. Ask before auto-fixing anything. 
 ## Deterministic engine first, judgment second
 
 Before applying judgment-based checks, run the deterministic aggregator. It
-runs the ten checks that ship with this skill — dead links, orphans,
+runs the twelve checks that ship with this skill — dead links, orphans,
 frontmatter gaps, contradictions, typed relations, empty sections, citations,
-stale citations, tag vocabulary and misplaced pages — and reports per-check status
+stale citations, tag vocabulary, misplaced pages, path citations and official
+language — and reports per-check status
 (`pass` / `fail` / `error`). `--json` prints `{"results": [...], "pages": N}`.
 A check that cannot run is `error`, not `skip`, and `error` fails the exit code:
 
@@ -61,9 +62,22 @@ Work through these in order:
 13. **Typed relations** (deterministic, `scripts/lint-relations.py`; also answers `graph` / `reverse` queries).
 14. **Tag vocabulary** (deterministic, opt-in, `scripts/lint-tag-taxonomy.py`).
 15. **Misplaced pages** (deterministic, opt-in, `scripts/lint-misplaced-pages.py`).
+16. **Official language** (deterministic, opt-in, `scripts/lint-language.py`).
 16. **Source citations** (deterministic, error-gated, `scripts/lint-citations.py`).
 17. **Stale citations** (deterministic, error-gated, `scripts/lint-stale-citations.py`).
 18. **Path citations** (deterministic, error-gated, `scripts/lint-path-citations.py`).
+19. **Official language** (deterministic, opt-in, `scripts/lint-language.py`).
+    kb-config.yaml `language.official` is the publication language. With
+    `require_lang_field: true`, every page declares a matching `lang:`; the
+    default is false, so correctly written pages without `lang` are migration
+    warnings, never a free pass for foreign prose. Turn it on after migrating
+    the frontmatter. An exemption needs path, `lang` and reason.
+    Deterministic scoring (function words and unambiguous diacritics) runs after
+    removing code, URLs, wikilinks, citations and frontmatter. Short and
+    low-evidence pages are skipped, not passed; clearly foreign pages fail;
+    mixed or uncertain prose warns rather than blocks. No decision model decides
+    whether a page may be published. Skips with exit 0 when no
+    `language.official` is configured.
 
 **Read [`references/check-details.md`](references/check-details.md) when you must interpret, explain or tune a finding of checks 6, 7, 13-18, or use the standalone scripts (`wiki-survey.py`, `citation-metrics.py`).** It holds their exact rules, config keys and observed failure cases. Do NOT load it when `run-lint.py` passes or you only relay its summary.
 
