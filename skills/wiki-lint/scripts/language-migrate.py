@@ -170,19 +170,25 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def split_frontmatter(text: str) -> tuple[str, str]:
-    lines = text.splitlines()
-    if not lines or lines[0].strip() != "---":
-        return "", text
-    for i, line in enumerate(lines[1:], 1):
-        if line.strip() == "---":
-            return "\n".join(lines[1:i]), "\n".join(lines[i + 1:])
-    return "", text
+FRONTMATTER_RE = re.compile(r"\A---\r?\n(.*?)\r?\n---[ \t]*(\r?\n|\Z)", re.S)
+
+
+def split_frontmatter(text: str) -> tuple[str, str, str]:
+    """Return (frontmatter, delimiter newline, body) with the body untouched.
+
+    Sliced from the raw text instead of rejoining split lines: rejoining drops
+    the trailing newline, and `lstrip` once dropped the blank line after the
+    frontmatter on every written page.
+    """
+    match = FRONTMATTER_RE.match(text)
+    if not match:
+        return "", "", text
+    return match.group(1), match.group(2), text[match.end():]
 
 
 def language_text(text: str, max_chars: int) -> str:
     """Frontmatter-free prose with code/URLs/links removed for the model."""
-    _, body = split_frontmatter(text)
+    body = split_frontmatter(text)[2]
     body = re.sub(r"```.*?```", " ", body, flags=re.S)
     body = re.sub(r"~~~.*?~~~", " ", body, flags=re.S)
     body = re.sub(r"`[^`\n]*`", " ", body)
@@ -264,19 +270,19 @@ def classify(endpoint: str, model: str, text: str, api_key: str) -> dict:
 
 def add_lang(text: str, lang: str) -> str:
     """Insert `lang:` after the title line, preserving the rest byte for byte."""
-    frontmatter, body = split_frontmatter(text)
-    if not frontmatter and not text.startswith("---"):
+    frontmatter, delimiter, body = split_frontmatter(text)
+    if not frontmatter:
         return text
-    lines = frontmatter.split("\n") if frontmatter else []
     if LANG_FIELD.search(frontmatter):
         return text
+    lines = frontmatter.split("\n")
     insert_at = len(lines)
     for i, line in enumerate(lines):
         if line.startswith("title:"):
             insert_at = i + 1
             break
     lines.insert(insert_at, f"lang: {lang}")
-    return "---\n" + "\n".join(lines) + "\n---\n" + body.lstrip("\n")
+    return "---\n" + "\n".join(lines) + "\n---" + delimiter + body
 
 
 def main() -> int:

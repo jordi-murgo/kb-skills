@@ -90,6 +90,16 @@ class LanguageMigrateTest(unittest.TestCase):
         self.assertIn('title: "P"\nlang: ca\n---', text)
         self.assertEqual(report["written"], ["wiki/legacy.md"])
         self.assertIn(CA, text)
+        # The blank line between the closing --- and the body must survive.
+        self.assertIn('---\n\n' + CA, text)
+
+    def test_write_preserves_page_bytes_apart_from_lang(self):
+        path = self.page("legacy", CA)
+        before = path.read_text()
+        self.run_migration(write=True, answers=[answer("ca", 0.95, 0.8)])
+        after = path.read_text()
+        restored = after.replace('lang: ca\n', '', 1)
+        self.assertEqual(restored, before)
 
     def test_existing_lang_is_never_changed(self):
         path = self.page("done", CA, lang="en")
