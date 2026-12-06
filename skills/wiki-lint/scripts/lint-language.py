@@ -18,7 +18,7 @@ An exception allows exactly that page to be written in `lang` instead of the
 official language; it must not be used to hide a missing declaration.
 
 The check is deterministic and conservative. It scores prose with function-word
-and diacritic profiles for English, Spanish and Catalan after removing code,
+and diacritic profiles for Catalan, Spanish and English after removing code,
 URLs, wikilinks, citations and frontmatter. Short pages are reported as
 `skipped`, never as `pass`. A configured exemption is checked too: the page
 must carry the declared `lang:` and resemble it. This is a publication gate,
@@ -44,7 +44,12 @@ from pathlib import Path
 
 MACRO_RE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-([^}]*))?\}")
 LANG_FIELD = re.compile(r"(?m)^lang:\s*([a-z]{2,3}(?:[-_][A-Za-z]{2})?)\s*$")
-SUPPORTED = ("ca", "es", "en")
+# Declarable languages. Only SCORED ones have a deterministic profile; a page
+# declared in any other DECLARED language is checked for its declaration and
+# reported as unscored (warning), never silently passed as verified prose.
+DECLARED = ("ca", "es", "en", "pt", "fr", "de", "pl")
+SCORED = ("ca", "es", "en")
+SUPPORTED = DECLARED
 DEFAULT_MIN_WORDS = 40
 DEFAULT_MAX_FOREIGN_RATIO = 0.15
 GLOBAL_EXEMPT_FOLDERS = {"meta", ".reciclaje", "_templates"}
@@ -119,8 +124,8 @@ WORD_WEIGHT = 1
 # would otherwise make every Spanish/Catalan page look mixed.
 _WORD_SETS = {lang: set(profile["words"]) for lang, profile in PROFILES.items()}
 _SHARED_WORDS = set()
-for _i, _a in enumerate(SUPPORTED):
-    for _b in SUPPORTED[_i + 1:]:
+for _i, _a in enumerate(SCORED):
+    for _b in SCORED[_i + 1:]:
         _SHARED_WORDS |= _WORD_SETS[_a] & _WORD_SETS[_b]
 # Words that exist in more than one supported language but may be missing
 # from one profile. They are never evidence. Keeping them made a Catalan page
@@ -135,7 +140,7 @@ _SHARED_WORDS |= {
     "tot", "tota", "totes", "tots", "todo", "toda", "todos", "todas",
     "quin", "quina", "quins", "quines", "cual", "cuales", "qual", "quales",
 }
-for _lang in SUPPORTED:
+for _lang in SCORED:
     _WORD_SETS[_lang] -= _SHARED_WORDS
 
 
@@ -263,7 +268,7 @@ def tokens(text: str) -> list[str]:
 
 
 def char_votes(text: str) -> dict[str, int]:
-    counts = {lang: 0 for lang in SUPPORTED}
+    counts = {lang: 0 for lang in SCORED}
     for lang, profile in PROFILES.items():
         counts[lang] = sum(CHAR_WEIGHT for ch in text.lower() if ch in profile["chars"])
     return counts
@@ -272,11 +277,11 @@ def char_votes(text: str) -> dict[str, int]:
 def score_language(text: str) -> dict[str, int]:
     clean = strip_for_language(text)
     words = tokens(clean)
-    scores = {lang: 0 for lang in SUPPORTED}
-    for lang in SUPPORTED:
+    scores = {lang: 0 for lang in SCORED}
+    for lang in SCORED:
         scores[lang] += sum(WORD_WEIGHT for w in words if w in _WORD_SETS[lang])
     chars = char_votes(clean)
-    for lang in SUPPORTED:
+    for lang in SCORED:
         scores[lang] += chars[lang]
     return scores
 
@@ -318,9 +323,9 @@ def validate_config(cfg: dict) -> tuple[str, bool, int, float, list[dict]]:
     if "official" not in cfg:
         return "", False, DEFAULT_MIN_WORDS, DEFAULT_MAX_FOREIGN_RATIO, []
     official = cfg.get("official")
-    if not isinstance(official, str) or base_lang(official) not in SUPPORTED:
+    if not isinstance(official, str) or base_lang(official) not in DECLARED:
         raise ValueError(
-            f"language.official must be one of {', '.join(SUPPORTED)} "
+            f"language.official must be one of {', '.join(DECLARED)} "
             "(or a regional variant such as ca-ES)"
         )
     # Default false: an existing vault can turn on the language check without
@@ -349,9 +354,9 @@ def validate_config(cfg: dict) -> tuple[str, bool, int, float, list[dict]]:
         reason = item.get("reason")
         if not isinstance(path, str) or not path.strip():
             raise ValueError("language.exempt[].path must be a non-empty string")
-        if not isinstance(lang, str) or base_lang(lang) not in SUPPORTED:
+        if not isinstance(lang, str) or base_lang(lang) not in DECLARED:
             raise ValueError(
-                f"language.exempt[].lang must be one of {', '.join(SUPPORTED)}"
+                f"language.exempt[].lang must be one of {', '.join(DECLARED)}"
             )
         if not isinstance(reason, str) or not reason.strip():
             raise ValueError(f"language.exempt['{path}'] needs a non-empty reason")
@@ -375,7 +380,7 @@ def lint_page(path: Path, root: Path, official: str, require: bool, min_words: i
     rel = path.relative_to(root).as_posix()
     text = path.read_text(encoding="utf-8", errors="replace")
     declared = declared_lang(text)
-    if declared is not None and base_lang(declared) not in SUPPORTED:
+    if declared is not None and base_lang(declared) not in DECLARED:
         return {"path": rel, "kind": "unsupported_lang", "declared": declared}
     exception = page_exempt(rel, exempt)
     expected = exception["lang"] if exception else official
@@ -386,6 +391,8 @@ def lint_page(path: Path, root: Path, official: str, require: bool, min_words: i
             "path": rel, "kind": "wrong_lang_field",
             "declared": base_lang(declared), "expected": expected,
         }
+    if expected not in SCORED:
+        return {"path": rel, "kind": "unscored_language", "expected": expected}
     count = word_count(text)
     if count < min_words:
         return {"path": rel, "kind": "skipped", "words": count}
@@ -463,7 +470,7 @@ def main() -> int:
             continue
         checked += 1
         if result["kind"] in ("mixed_language", "uncertain_language",
-                               "missing_lang_warning"):
+                               "missing_lang_warning", "unscored_language"):
             warnings.append(result)
         elif result["kind"] != "ok":
             findings.append(result)

@@ -266,6 +266,15 @@ repos:
 # its prose must score as that language. Same text, same verdict — no decision
 # model sits in this publication gate.
 #
+# Declarable: ca, es, en, pt, fr, de, pl. Only ca/es/en have deterministic
+# profiles; the rest are checked for their declaration and reported as
+# `unscored_language` (warning), never silently verified.
+#
+# Existing vaults migrate lang with the one-off helper (dry run by default):
+#   python3 .agents/skills/wiki-lint/scripts/language-migrate.py --write
+# It asks the decision endpoint a single choice question and writes only above
+# its confidence and margin floors; it never changes an existing lang:.
+#
 # `min_words` pages below the threshold are skipped, not passed. `exempt`
 # entries need a path, a language and a reason: use them for source notes that
 # must stay in the source language, not for missing lang fields.

@@ -226,6 +226,25 @@ language:
         self.assertEqual(code, 1)
         self.assertEqual(data["findings"][0]["kind"], "missing_lang")
 
+    def test_declared_unscored_language_warns(self):
+        self.configure()
+        self.write_config("""
+language:
+  official: pt
+  min_words: 10
+""")
+        self.write_page("portuguese", "Esta página explica como o sistema funciona.", lang="pt")
+        code, data = self.payload()
+        self.assertEqual(code, 0, data)
+        self.assertEqual(data["warnings"][0]["kind"], "unscored_language")
+
+    def test_unsupported_lang_field_still_fails(self):
+        self.configure()
+        self.write_page("japanese", CA_TEXT, lang="ja")
+        code, data = self.payload()
+        self.assertEqual(code, 1)
+        self.assertEqual(data["findings"][0]["kind"], "unsupported_lang")
+
     def test_exemption_does_not_allow_wrong_foreign_language(self):
         self.configure()
         self.write_config("""
@@ -255,7 +274,7 @@ language:
     # -- config errors --------------------------------------------------------
 
     def test_invalid_official_fails(self):
-        self.write_config("language:\n  official: de\n")
+        self.write_config("language:\n  official: ja\n")
         code, data = self.payload()
         self.assertEqual(code, 1)
 

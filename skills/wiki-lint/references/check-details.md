@@ -18,7 +18,7 @@ Full text of the deterministic checks (numbers match `## Lint Checks` in SKILL.m
 
 18. **Path citations** (deterministic, error-gated). A backticked vault path named in page body text — the OpenAPI contract, the runner script, the values file — must resolve on disk (`scripts/lint-path-citations.py`, aggregated into `run-lint.py`). Only tokens whose first segment is an existing top-level directory of the vault are checked, so a bare filename that belongs to another repository (`Constants.java`, `analysis_service.py`) is not a finding; paths inside fenced code blocks are ignored. Catches the rename that leaves citations behind: an OpenAPI spec moved to `-deprecated` while five pages, `hot.md` among them, kept the old name, and no existing gate noticed because dead-link checking only follows `[[wikilinks]]` and citation checking only parses `^[...]` markers. Optional `path_citations` config: `folders`, `extensions`, `ignore`.
 
-19. **Official language** (deterministic, opt-in). Page frontmatter `lang:` must
+19. **Official language** (deterministic, opt-in; migration helper). Page frontmatter `lang:` must
 match kb-config.yaml `language.official` unless the page has an explicit
 `language.exempt` entry with path, `lang` and reason (`scripts/lint-language.py`,
 aggregated into `run-lint.py`). `require_lang_field: true` makes a missing
@@ -30,8 +30,21 @@ and frontmatter; short pages (`language.min_words`, default 40) and low-evidence
 pages are skipped, not passed. A clearly foreign page fails. Mixed or
 uncertain prose is a warning, not a publication blocker: real vaults contain
 foreign titles, quotations and technical terms. No decision model sits in this
-gate: the same text gets the same verdict. Skips with exit 0 when no
-`language.official` is configured.
+gate: the same text gets the same verdict. Declarable languages are
+`ca`, `es`, `en`, `pt`, `fr`, `de`, `pl`; only `ca`/`es`/`en` have deterministic
+profiles, so a page declared in another one is checked for its declaration and
+reported as `unscored_language` (warning), never silently passed. Skips with
+exit 0 when no `language.official` is configured.
+
+`language-migrate.py` is a one-off migration helper, not part of the lint gate.
+It scans pages without `lang:`, asks the decision endpoint a single `choice`
+question over `ca|es|en|pt|fr|de|pl|unknown`, and reports each page with
+confidence and margin. It writes only when both clear their floors
+(`--min-confidence` 0.80, `--min-margin` 0.20), never changes an existing
+`lang:`, and does nothing to `wiki/` without `--write`. Measured on
+personal-brand-kb: 66 candidates, 62 usable, 4 left for review (short or mixed
+pages), and the model disagreed with the deterministic heuristic on 7 of 66,
+in favour of the model on the two readable cases.
 
 **Standalone scripts (outside the gate).** `scripts/wiki-survey.py` prints a compact
 table of frontmatter + first heading + first callout per page — use it to compare pages

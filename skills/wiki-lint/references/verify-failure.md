@@ -72,6 +72,13 @@ language:
 - `run-lint.py --no-report` must show `Official Language` failing on the fault
   and passing after removing it; an unconfigured vault must print
   `SKIP: no language.official configured in kb-config.yaml` and exit 0.
+- `language-migrate.py` without `--write` must leave `wiki/` byte-identical; with
+  `--write` it must add `lang:` after the title line and never touch a page that
+  already has one. Point it at a stubbed `classify` (as the tests do) rather than
+  the live model when proving the write path.
+- Migration measures the vault; it does not agree with a policy. After it ran on
+  personal-brand-kb, the gate reported the truth the labels hid: 34 Catalan
+  pages, 30 Spanish, 1 English against an `official: ca` project.
 
 ## Evidence worth reporting
 

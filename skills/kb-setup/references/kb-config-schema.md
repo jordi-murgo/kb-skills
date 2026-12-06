@@ -112,6 +112,9 @@ regional variant). `language.exempt` entries need a vault-relative `path`, a
 `lang` and a non-empty `reason`; an exempt page must still declare that `lang`.
 `language.min_words` (default 40) pages are skipped, not passed, and
 `language.max_foreign_ratio` (default 0.15) is the mixed-language limit.
+Declarable languages are `ca`, `es`, `en`, `pt`, `fr`, `de`, `pl`; only the
+first three are scored deterministically. Legacy pages get their `lang:`
+from `wiki-lint/scripts/language-migrate.py` (`--write` to apply).
 
 `code_search` indexes code and configuration, not Markdown by default. It
 accepts `source_dirs`, `extensions`, `model` and `endpoint`; model and endpoint

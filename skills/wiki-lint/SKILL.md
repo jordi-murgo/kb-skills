@@ -66,7 +66,8 @@ Work through these in order:
 16. **Source citations** (deterministic, error-gated, `scripts/lint-citations.py`).
 17. **Stale citations** (deterministic, error-gated, `scripts/lint-stale-citations.py`).
 18. **Path citations** (deterministic, error-gated, `scripts/lint-path-citations.py`).
-19. **Official language** (deterministic, opt-in, `scripts/lint-language.py`).
+19. **Official language** (deterministic, opt-in, `scripts/lint-language.py`,
+    migration helper `scripts/language-migrate.py`).
     kb-config.yaml `language.official` is the publication language. With
     `require_lang_field: true`, every page declares a matching `lang:`; the
     default is false, so correctly written pages without `lang` are migration
@@ -76,8 +77,17 @@ Work through these in order:
     removing code, URLs, wikilinks, citations and frontmatter. Short and
     low-evidence pages are skipped, not passed; clearly foreign pages fail;
     mixed or uncertain prose warns rather than blocks. No decision model decides
-    whether a page may be published. Skips with exit 0 when no
-    `language.official` is configured.
+    whether a page may be published. `pt`, `fr`, `de` and `pl` are declarable
+    but not deterministically scored: a page declared in them is checked for
+    its declaration and reported as `unscored_language` (warning), never
+    silently verified. Skips with exit 0 when no `language.official` is
+    configured.
+
+    `scripts/language-migrate.py` adds `lang:` to legacy pages that lack it. It
+    asks a System One `choice` question (one candidate per language plus
+    `unknown`), writes only when confidence and margin clear their floors, never
+    changes an existing `lang:`, and is a dry run unless `--write` is passed.
+    Report: `.cache/language-migration.json`.
 
 **Read [`references/check-details.md`](references/check-details.md) when you must interpret, explain or tune a finding of checks 6, 7, 13-18, or use the standalone scripts (`wiki-survey.py`, `citation-metrics.py`).** It holds their exact rules, config keys and observed failure cases. Do NOT load it when `run-lint.py` passes or you only relay its summary.
 
