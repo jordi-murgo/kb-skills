@@ -52,7 +52,7 @@ Work through these in order:
 3. **Stale claims**. Assertions on older pages that newer sources have contradicted or updated.
 4. **Missing durable owner pages**. Knowledge with repeated standalone value but no canonical owner; mentions alone do not qualify.
 5. **Missing cross-references**. Existing canonical pages mentioned but not linked.
-6. **Frontmatter gaps & value contract** (deterministic, `scripts/lint-frontmatter.py`).
+6. **Frontmatter gaps & value contract** (deterministic, `scripts/lint-frontmatter.py`). Required fields and valid enums; `verification: supported` also requires non-empty `evidence`.
 7. **Empty sections** (deterministic, `scripts/lint-empty-sections.py`).
 8. **Stale index entries**. Items in `wiki/index.md` pointing to renamed or deleted pages.
 9. **Address validity** (DragonScale Mechanism 2). For every page that has an `address:` frontmatter field, validate the format. See `references/opt-in-checks.md` (§ Address Validation).

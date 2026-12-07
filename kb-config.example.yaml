@@ -178,7 +178,8 @@ embeddings:
 
 # --- observation/candidate knowledge flow ---
 # Derived, reconstructible ledgers written by wiki-ingest and read by wiki-search
-# / wiki-consolidate. Keep them under .cache; deleting the directory is safe.
+# / wiki-consolidate. Independent-verification packets/results and their ledger
+# live here too. Keep them under .cache; deleting the directory is safe.
 #knowledge_flow:
 #  dir: .cache/knowledge-flow
 

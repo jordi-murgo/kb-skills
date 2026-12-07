@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """End-to-end CLI tests for candidate queue transitions and expiry."""
 
+import hashlib
 import json
 import shutil
 import subprocess
@@ -15,7 +16,19 @@ class ConsolidateCliTest(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp(prefix="wiki-consolidate-"))
         subprocess.run(["git", "init", "-q", str(self.root)], check=True)
-        (self.root / "wiki").mkdir()
+        (self.root / "wiki" / "concepts").mkdir(parents=True)
+        (self.root / ".raw").mkdir()
+        (self.root / ".raw" / "source.md").write_text(
+            "Durable OAuth constraint\nSecond line\n", encoding="utf-8"
+        )
+        self.page = self.root / "wiki" / "concepts" / "oauth.md"
+        self.page.write_text(
+            "---\ntype: concept\ntitle: OAuth\nmaturity: developing\n"
+            "verification: supported\nevidence: [obs-update]\n"
+            "created: 2026-10-31\nupdated: 2026-10-31\ntags: [auth]\n---\n\n"
+            "Existing OAuth knowledge.\n",
+            encoding="utf-8",
+        )
         self.flow = self.root / ".cache" / "knowledge-flow"
         self.flow.mkdir(parents=True)
         self.write_jsonl(
@@ -48,7 +61,9 @@ class ConsolidateCliTest(unittest.TestCase):
         return {
             "observation_id": stable_id,
             "source_path": ".raw/source.md",
-            "source_sha256": "a" * 64,
+            "source_sha256": hashlib.sha256(
+                (self.root / ".raw" / "source.md").read_bytes()
+            ).hexdigest(),
             "source_lines": "1-2",
             "quote": claim,
             "claim": claim,
@@ -110,6 +125,13 @@ class ConsolidateCliTest(unittest.TestCase):
         self.assertEqual(payload["metrics"]["open_candidates"], 3)
 
     def test_decide_appends_transition_without_rewriting_history(self):
+        pending = self.run_cli("decide", "cand-update", "--status", "pending", "--json")
+        self.assertEqual(pending.returncode, 0, pending.stderr)
+        self.page.write_text(
+            self.page.read_text(encoding="utf-8")
+            + "\nOAuth has a durable constraint.^[.raw/source.md:1-2]\n",
+            encoding="utf-8",
+        )
         before = len((self.flow / "candidates.jsonl").read_text(encoding="utf-8").splitlines())
         result = self.run_cli(
             "decide", "cand-update", "--status", "applied",
@@ -121,6 +143,30 @@ class ConsolidateCliTest(unittest.TestCase):
         latest = self.latest_candidates()["cand-update"]
         self.assertEqual(latest["status"], "applied")
         self.assertEqual(latest["action"], "update_existing")
+
+    def test_applied_without_pending_snapshot_fails_closed(self):
+        before = len((self.flow / "candidates.jsonl").read_text(encoding="utf-8").splitlines())
+        result = self.run_cli(
+            "decide", "cand-update", "--status", "applied",
+            "--reason", "Updated page.", "--json",
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("target_snapshot", result.stderr)
+        after = len((self.flow / "candidates.jsonl").read_text(encoding="utf-8").splitlines())
+        self.assertEqual(after, before)
+
+    def test_applied_without_canonical_edit_fails_closed(self):
+        pending = self.run_cli("decide", "cand-update", "--status", "pending", "--json")
+        self.assertEqual(pending.returncode, 0, pending.stderr)
+        before = len((self.flow / "candidates.jsonl").read_text(encoding="utf-8").splitlines())
+        result = self.run_cli(
+            "decide", "cand-update", "--status", "applied",
+            "--reason", "No actual edit.", "--json",
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("unchanged", result.stderr)
+        after = len((self.flow / "candidates.jsonl").read_text(encoding="utf-8").splitlines())
+        self.assertEqual(after, before)
 
     def test_recent_only_cannot_be_marked_applied(self):
         result = self.run_cli("decide", "cand-old", "--status", "applied")

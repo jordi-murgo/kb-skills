@@ -141,6 +141,8 @@ def validate_frontmatter(fm: dict[str, str | list[str]]) -> list[str]:
         )
     elif isinstance(verification, list):
         issues.append("invalid verification (must be a scalar string)")
+    elif verification == "supported" and not field_has_value(fm, "evidence"):
+        issues.append("verification: supported requires evidence")
 
     page_type = fm.get("type") if isinstance(fm.get("type"), str) else ""
     if page_type == "decision":

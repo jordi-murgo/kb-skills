@@ -2,7 +2,7 @@
 name: wiki-vetting
 description: "Score atomic claims before canonical knowledge, emit explicit routing actions, and audit independent maturity, verification, decision lifecycle, disputes, and evidence. Triggers on: vet these claims, should this go in the wiki, route candidate, audit verification, lifecycle audit, dispute queue."
 argument-hint: "--claims claims.json | audit"
-allowed-tools: Read Bash
+allowed-tools: Read Bash Task
 ---
 
 # wiki-vetting: Claim Vetting and Lifecycle Audit
@@ -18,6 +18,31 @@ python3 .agents/skills/wiki-vetting/scripts/wiki-lifecycle.py [--json]
 ```
 
 Input: JSON array of `{"claim", "quote", "target_page", "source", "skip_grounded"}`. Every result retains the compatibility verdict (`accept|review|reject`) and adds an operational `action`: `reject_sensitive`, `reject_ungrounded`, `recent_only`, `merge_or_noop`, `promote_candidate`, or `human_review`. Config in kb-config.yaml `decisions`: `model`, `endpoint`, per-axis `thresholds`, and uncertainty `band`. `${VAR}` macros expand from the environment; CLI flags beat config.
+
+## Independent verification packets
+
+For `promote`, `hold_dispute`, and `risk: high` canonical edits, use a fresh
+read-only verifier after the final edit:
+
+```bash
+python3 .agents/skills/wiki-vetting/scripts/verify_candidate.py packet --candidate-id cand-ID
+# Give only the packet to a fresh verifier; it must not see producer reasoning.
+python3 .agents/skills/wiki-vetting/scripts/verify_candidate.py record \
+  --packet .cache/knowledge-flow/packets/vp-ID.json \
+  --result .cache/knowledge-flow/result.json
+```
+
+The packet is content-addressed over candidate action, observations/source
+hashes, target pages, and the pending snapshot. `record` rejects tampering,
+changed sources/targets, missing evidence, and invalid verdicts. Results are
+append-only in `.cache/knowledge-flow/verifications.jsonl`.
+
+Verdicts are `confirmed`, `refuted`, or `needs_human`. If no fresh verifier is
+available, leave the candidate pending. A `needs_human` verdict requires an
+explicit user decision and `wiki-consolidate ... --human-approval --reason`.
+Read [independent-verification.md](references/independent-verification.md) for
+the packet/result contract and the fresh-agent protocol. Freshness is attested
+metadata, not a cryptographic guarantee.
 
 ## Thresholds are a dial, not a fix
 
@@ -127,6 +152,10 @@ values: it moved five real secrets below 0.30.
 ## Lifecycle audit
 
 Reports pages missing `maturity` or `verification`, decisions missing `decision_status`, the dispute queue (`verification: disputed` or contradiction callouts), and `verification: supported` pages missing `evidence`. Fix with actual review; never bulk-stamp.
+
+`python3 .agents/skills/wiki-vetting/scripts/wiki-lifecycle.py [--json] [--gate]`
+
+`--gate` is opt-in: it exits 1 for missing lifecycle fields/evidence, while the dispute queue stays report-only. The default audit remains read-only and exits 0 on findings.
 
 ## Answer filing is a separate gate
 

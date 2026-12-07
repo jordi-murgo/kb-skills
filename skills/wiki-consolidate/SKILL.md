@@ -21,6 +21,8 @@ Use this skill when observation/candidate ledgers exist under `.cache/knowledge-
 - Never merge incompatible claims. Resolve date, validity interval, and scope first; unresolved conflicts stay `hold_dispute`.
 - `recent_only` never enters `wiki/**`. It stays searchable as provisional information until promotion, rejection, or expiry.
 - Append candidate transitions; never rewrite old JSONL rows. `.cache/knowledge-flow/` is derived and reconstructible from raw evidence.
+- A canonical `pending` transition captures `target_snapshot` before the edit. `applied` runs deterministic postconditions over sources, target changes, citations, and supported-page evidence. A failure leaves the candidate pending; never bypass it by editing JSONL.
+- `promote`, `hold_dispute`, and `risk: high` canonical edits require a fresh-context verification record. A missing/stale/refuted verifier blocks application; `needs_human` needs an explicit user decision. Never self-verify by reusing the producer's reasoning.
 - Canonical pages use independent `maturity` and `verification`; decisions additionally use `decision_status`.
 - A source page is optional and only for a reusable artifact. A mentioned entity/concept does not earn a page.
 - Batch canonical navigation updates once: affected index/subindexes, one top log entry, hot cache, overview if changed, and dashboard evidence. No canonical writes means no coordinator churn.
@@ -37,6 +39,10 @@ python3 .agents/skills/wiki-consolidate/scripts/consolidate.py decide cand-ID \
   --status pending --matched-page wiki/concepts/example.md --reason "Adds a dated constraint."
 python3 .agents/skills/wiki-consolidate/scripts/consolidate.py decide cand-ID \
   --status applied --reason "Updated wiki/concepts/example.md with cited evidence."
+# Required for promote/hold_dispute/risk:high, after the final canonical edit:
+python3 .agents/skills/wiki-vetting/scripts/verify_candidate.py packet --candidate-id cand-ID
+python3 .agents/skills/wiki-vetting/scripts/verify_candidate.py record \
+  --packet .cache/knowledge-flow/packets/vp-ID.json --result .cache/knowledge-flow/result.json
 python3 .agents/skills/wiki-consolidate/scripts/consolidate.py expire --before YYYY-MM-DD --json
 python3 .agents/skills/wiki-consolidate/scripts/consolidate.py expire --before YYYY-MM-DD --apply --json
 ```
@@ -67,7 +73,7 @@ Promotion needs all of:
 
 1. Run `queue --json`. Pick disputes first, then durable updates/promotions, then evidence/no-op, then recent-only expiry. Work one canonical subject group at a time.
 2. For each candidate, read every listed raw citation and matched page. Query `wiki-search --scope all` for the claim to catch newer canonical or provisional material.
-3. Choose relation, durability, action, target page, and a concrete reason. Append a `pending` transition with `decide` before editing canonical content.
+3. Choose relation, durability, action, target page, and a concrete reason. Append a `pending` transition with `decide` before editing canonical content; for canonical actions this captures `target_snapshot`.
 4. Apply:
    - `no_op`: append `status: applied`; no wiki edit.
    - `add_evidence`: add the citation to the existing claim without duplicating prose.
@@ -76,10 +82,11 @@ Promotion needs all of:
    - `promote`: update an existing page or create one with `maturity`, `verification`, citations, links, and a stable subject.
    - `recent_only`: leave `pending`; set/retain `valid_to` on observations when known.
    - `reject`: append `status: rejected`; no wiki edit.
-5. After a successful canonical action, append `status: applied` with the exact changed path in `reason`. If the write fails, leave the pending transition visible; do not claim application.
-6. After the subject batch, update canonical navigation/state once. Skip this step when every action was `no_op`, `recent_only`, `reject`, or expiry.
-7. Run the relevant page/frontmatter lint and query the changed claim through canonical search after an explicit index build. Confirm recent scope no longer returns candidates applied as `no_op`, evidence, update, or promotion; applied disputes remain.
-8. Periodically run `expire` dry-run, inspect candidates and dates, then rerun with `--apply` only when the cutoff is intended.
+5. For `promote`, `hold_dispute`, or `risk: high`, build the verification packet after the final edit and give it to a fresh read-only verifier. Record its result before applying. See `wiki-vetting/references/independent-verification.md`; if no fresh verifier is available, leave the candidate pending.
+6. After a successful canonical action, append `status: applied` with the exact changed path in `reason`. The command validates the pending snapshot, current source hashes, exact quotes/line ranges, target changes, citations, supported-page evidence, and required verification. If it fails, fix the evidence or page and retry; never claim application. A `needs_human` verdict requires `--human-approval --reason "..."` only after the user decides.
+7. After the subject batch, update canonical navigation/state once. Skip this step when every action was `no_op`, `recent_only`, `reject`, or expiry.
+8. Run the relevant page/frontmatter lint and query the changed claim through canonical search after an explicit index build. Confirm recent scope no longer returns candidates applied as `no_op`, evidence, update, or promotion; applied disputes remain.
+9. Periodically run `expire` dry-run, inspect candidates and dates, then rerun with `--apply` only when the cutoff is intended.
 
 ## Output Contract
 

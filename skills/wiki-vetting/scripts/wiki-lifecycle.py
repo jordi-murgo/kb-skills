@@ -136,6 +136,11 @@ def audit() -> dict:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--json", action="store_true", help="machine-readable output")
+    parser.add_argument(
+        "--gate",
+        action="store_true",
+        help="exit 1 for missing lifecycle fields/evidence (disputes stay report-only)",
+    )
     args = parser.parse_args(argv)
     if not WIKI.is_dir():
         print(f"no wiki directory at {WIKI}", file=sys.stderr)
@@ -145,9 +150,18 @@ def main(argv=None) -> int:
     except OSError as error:
         print(f"scan error: {error}", file=sys.stderr)
         return 1
+    blocking = sum(
+        len(report[key])
+        for key in (
+            "missing_maturity",
+            "missing_verification",
+            "missing_decision_status",
+            "supported_missing_evidence",
+        )
+    )
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=1))
-        return 0
+        return 1 if args.gate and blocking else 0
     print(f"pages scanned: {report['pages_scanned']}")
     print(f"content pages missing maturity: {len(report['missing_maturity'])}")
     for item in report["missing_maturity"]:
@@ -165,7 +179,7 @@ def main(argv=None) -> int:
     print(f"supported pages missing evidence: {len(report['supported_missing_evidence'])}")
     for item in report["supported_missing_evidence"]:
         print(f"  {item['page']}")
-    return 0
+    return 1 if args.gate and blocking else 0
 
 
 if __name__ == "__main__":

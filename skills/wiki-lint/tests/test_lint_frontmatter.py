@@ -54,7 +54,32 @@ class FrontmatterGateTest(unittest.TestCase):
 
     def test_maturity_and_verification_pass(self):
         self.write_page(
+            self.base_fields()
+            + "maturity: developing\nverification: supported\nevidence: [obs-1]\n"
+        )
+        result = self.run_lint()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_supported_without_evidence_fails_gate(self):
+        self.write_page(
             self.base_fields() + "maturity: developing\nverification: supported\n"
+        )
+        result = self.run_lint()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("requires evidence", result.stdout)
+
+    def test_supported_with_list_evidence_passes(self):
+        self.write_page(
+            self.base_fields()
+            + "maturity: developing\nverification: supported\nevidence:\n"
+            "  - \"[[source]]\"\n"
+        )
+        result = self.run_lint()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_unreviewed_does_not_require_evidence(self):
+        self.write_page(
+            self.base_fields() + "maturity: developing\nverification: unreviewed\n"
         )
         result = self.run_lint()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -114,7 +139,7 @@ class FrontmatterGateTest(unittest.TestCase):
         self.write_page(
             "type: decision\ntitle: ADR 1\ncreated: 2026-10-31\nupdated: 2026-10-31\n"
             "tags:\n  - decision\nmaturity: developing\nverification: supported\n"
-            "decision_status: active\ndecision_date: 2026-10-31\n"
+            "evidence: [obs-1]\ndecision_status: active\ndecision_date: 2026-10-31\n"
         )
         valid = self.run_lint()
         self.assertEqual(valid.returncode, 0, valid.stdout + valid.stderr)
@@ -138,7 +163,7 @@ class FrontmatterGateTest(unittest.TestCase):
 
         self.write_page(
             "type: concept\ntitle: Page\ncreated: 2026-10-31\nupdated: 2026-10-31T14:30:00Z\n"
-            "tags:\n  - test\nmaturity: developing\nverification: supported\n"
+            "tags:\n  - test\nmaturity: developing\nverification: supported\nevidence: [obs-1]\n"
         )
         ts_on_updated = self.run_lint()
         self.assertEqual(ts_on_updated.returncode, 0, ts_on_updated.stdout + ts_on_updated.stderr)
@@ -152,7 +177,8 @@ class FrontmatterGateTest(unittest.TestCase):
             encoding="utf-8",
         )
         self.write_page(
-            self.base_fields() + "maturity: developing\nverification: supported\n"
+            self.base_fields()
+            + "maturity: developing\nverification: supported\nevidence: [obs-1]\n"
         )
         result = self.run_lint()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
