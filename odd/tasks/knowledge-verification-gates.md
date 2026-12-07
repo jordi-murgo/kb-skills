@@ -20,10 +20,11 @@ Objective: make canonical knowledge application evidence-gated and add independe
 - T3 Enforce supported-page evidence in `wiki-lint` and add opt-in lifecycle gate; S3/S4/S11; route: inline; status: done; commit: 207294b
 - T4 RED/GREEN content-addressed verification packets, append-only verification ledger, and stale/malformed result rejection; S5/S6/S7/S8/S10/S11; route: inline; status: done; commit: 6d2b4e8
 - T5 Integrate independent verification into high-risk candidate application, document the fresh-agent protocol and unavailable-verifier behavior; S5/S6/S7/S8/S9/S11; route: inline; status: done; commit: 6d2b4e8
-- T6 Update skill docs/config contract and run focused, per-skill, and root suites; record evidence and any unmeasured behavior; S8/S9/S10/S11; route: inline; status: done; commit: final-docs
+- T6 Update skill docs/config contract and run focused, per-skill, and root suites; record evidence and any unmeasured behavior; S8/S9/S10/S11; route: inline; status: done; commit: 37b6b18
 
 ## Log
 - L1 (2026-12-07): User approved the MVP after the comparison and plan. Branch created; implementation starts with T1 RED tests.
 - L2 (2026-12-07): T1 RED was `ModuleNotFoundError: postconditions`; GREEN: 9 postcondition tests pass. T2/T3 fault-injection tests pass. Focused suites: consolidate 15 OK, lint 118 OK, vetting 62 OK, root 34 OK.
 - L3 (2026-12-07): T4 packet/result tests pass (deterministic packet, tamper rejection, stale source/target, idempotent ledger). T5 integration tests pass: high-risk apply blocked without verification; confirmed applies; stale verification fails; refuted blocks even human approval; needs_human needs explicit approval; promote always requires verification. Suites: consolidate 22 OK, vetting 69 OK.
 - L4 (2026-12-07): All local skill suites pass: code-search 67, kb-jira-sync 16, kb-onboarding 27, kb-publish 32, kb-setup 39, wiki-consolidate 22, wiki-lint 118, wiki-prose 22, wiki-search 77, wiki-vetting 69, root 34. kb-m365-fetch has no test files (unittest exits 5/no tests). Root budget/permissions pass. Live fresh-subagent execution was NOT exercised; tests use synthetic verifier identities and validate the packet/ledger/gate contract. No paid eval run.
+- L5 (2026-12-07): Delivery commits on feat/knowledge-verification-gates: 207294b (postconditions/lifecycle gates), 6d2b4e8 (independent verification), 37b6b18 (workflow docs). Phase 3 coverage remains deferred.
