@@ -128,6 +128,10 @@ values: it moved five real secrets below 0.30.
 
 Reports pages missing `maturity` or `verification`, decisions missing `decision_status`, the dispute queue (`verification: disputed` or contradiction callouts), and `verification: supported` pages missing `evidence`. Fix with actual review; never bulk-stamp.
 
+`python3 .agents/skills/wiki-vetting/scripts/wiki-lifecycle.py [--json] [--gate]`
+
+`--gate` is opt-in: it exits 1 for missing lifecycle fields/evidence, while the dispute queue stays report-only. The default audit remains read-only and exits 0 on findings.
+
 ## Answer filing is a separate gate
 
 Inbound source claims use this skill. Self-authored answers did not pass claim extraction, so `wiki-search` gates configured output types by `verification` at retrieval time. `maturity` never bypasses evidence review.

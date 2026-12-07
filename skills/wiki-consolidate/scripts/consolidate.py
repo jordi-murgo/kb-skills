@@ -16,6 +16,8 @@ from collections import Counter, defaultdict
 from datetime import date, datetime, timezone
 from pathlib import Path
 
+from postconditions import snapshot_targets, validate_application
+
 RELATIONS = {"duplicate", "corroborates", "extends", "contradicts", "novel"}
 DURABILITIES = {"durable", "ephemeral"}
 ACTIONS = {
@@ -277,7 +279,9 @@ def cmd_queue(args, observations: dict, candidates: dict) -> int:
     return 0
 
 
-def cmd_decide(args, candidates_path: Path, candidates: dict) -> int:
+def cmd_decide(
+    args, root: Path, candidates_path: Path, candidates: dict, observations: dict
+) -> int:
     existing = candidates.get(args.candidate_id)
     if existing is None:
         print(f"error: unknown candidate {args.candidate_id}", file=sys.stderr)
@@ -291,6 +295,30 @@ def cmd_decide(args, candidates_path: Path, candidates: dict) -> int:
         row["reason"] = args.reason
     if args.matched_page is not None:
         row["matched_pages"] = list(dict.fromkeys(args.matched_page))
+
+    if args.status == "pending" and row.get("action") in CANONICAL_ACTIONS:
+        row["target_snapshot"] = snapshot_targets(root, row)
+    if args.status == "applied":
+        if row.get("action") in CANONICAL_ACTIONS:
+            snapshot = existing.get("target_snapshot")
+            if not isinstance(snapshot, dict):
+                print(
+                    "error: target_snapshot missing; record a pending transition "
+                    "before editing the canonical page",
+                    file=sys.stderr,
+                )
+                return 1
+            row["target_snapshot"] = snapshot
+        errors = validate_application(root, row, observations)
+        if errors:
+            print(
+                f"error: candidate {args.candidate_id} is not applicable:",
+                file=sys.stderr,
+            )
+            for error in errors:
+                print(f"  - {error}", file=sys.stderr)
+            return 1
+
     row["decided_at"] = utc_now()
     validate_candidate(row)
     append_row(candidates_path, row)
@@ -385,7 +413,7 @@ def main(argv=None) -> int:
     if args.command == "queue":
         return cmd_queue(args, observations, candidates)
     if args.command == "decide":
-        return cmd_decide(args, candidates_path, candidates)
+        return cmd_decide(args, root, candidates_path, candidates, observations)
     return cmd_expire(args, observations, candidates_path, candidates)
 
 

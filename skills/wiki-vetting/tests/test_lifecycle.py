@@ -65,6 +65,40 @@ class LifecycleAuditTest(unittest.TestCase):
         report = self.lifecycle.audit()
         self.assertEqual(report["supported_missing_evidence"], [])
 
+    def test_gate_is_opt_in_and_fails_supported_without_evidence(self):
+        self.write_page(
+            "concepts/unsupported.md",
+            "type: concept\ntitle: Unsupported\nmaturity: mature\n"
+            "verification: supported\ncreated: 2026-10-31\nupdated: 2026-10-31\n"
+            "tags:\n  - test\n",
+        )
+        default = subprocess.run(
+            ["python3", str(SCRIPT)], cwd=self.root, text=True,
+            capture_output=True, check=False,
+        )
+        self.assertEqual(default.returncode, 0, default.stdout + default.stderr)
+        gated = subprocess.run(
+            ["python3", str(SCRIPT), "--gate"], cwd=self.root, text=True,
+            capture_output=True, check=False,
+        )
+        self.assertNotEqual(gated.returncode, 0)
+        self.assertIn("supported pages missing evidence: 1", gated.stdout)
+
+    def test_gate_does_not_fail_open_disputes(self):
+        self.write_page(
+            "concepts/disputed.md",
+            "type: concept\ntitle: Disputed\nmaturity: developing\n"
+            "verification: disputed\ncreated: 2026-10-31\nupdated: 2026-10-31\n"
+            "tags:\n  - test\n",
+            "# Disputed\n\n> [!contradiction] Conflicting source\n",
+        )
+        gated = subprocess.run(
+            ["python3", str(SCRIPT), "--gate"], cwd=self.root, text=True,
+            capture_output=True, check=False,
+        )
+        self.assertEqual(gated.returncode, 0, gated.stdout + gated.stderr)
+        self.assertIn("dispute queue: 2", gated.stdout)
+
     def test_dispute_queue_reads_verification_and_callouts(self):
         self.write_page(
             "concepts/disputed.md",
