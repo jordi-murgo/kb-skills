@@ -17,9 +17,11 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 from postconditions import snapshot_targets, validate_application
+from verification_gate import validate_verification
 
 RELATIONS = {"duplicate", "corroborates", "extends", "contradicts", "novel"}
 DURABILITIES = {"durable", "ephemeral"}
+RISKS = {"standard", "high"}
 ACTIONS = {
     "no_op",
     "add_evidence",
@@ -167,6 +169,8 @@ def validate_candidate(row: dict) -> None:
         raise SystemExit(f"error: invalid action {row.get('action')!r}")
     if row.get("status") not in STATUSES:
         raise SystemExit(f"error: invalid status {row.get('status')!r}")
+    if "risk" in row and row.get("risk") not in RISKS:
+        raise SystemExit(f"error: invalid risk {row.get('risk')!r}")
     observation_ids = row.get("observation_ids")
     if not isinstance(observation_ids, list) or not observation_ids:
         raise SystemExit("error: candidate needs at least one observation_id")
@@ -280,14 +284,19 @@ def cmd_queue(args, observations: dict, candidates: dict) -> int:
 
 
 def cmd_decide(
-    args, root: Path, candidates_path: Path, candidates: dict, observations: dict
+    args,
+    root: Path,
+    candidates_path: Path,
+    candidates: dict,
+    observations: dict,
+    verifications: dict,
 ) -> int:
     existing = candidates.get(args.candidate_id)
     if existing is None:
         print(f"error: unknown candidate {args.candidate_id}", file=sys.stderr)
         return 1
     row = clean_row(existing)
-    for key in ("relation", "durability", "action", "status"):
+    for key in ("relation", "durability", "action", "status", "risk"):
         value = getattr(args, key)
         if value is not None:
             row[key] = value
@@ -295,6 +304,9 @@ def cmd_decide(
         row["reason"] = args.reason
     if args.matched_page is not None:
         row["matched_pages"] = list(dict.fromkeys(args.matched_page))
+    if args.human_approval and not args.reason:
+        print("error: --human-approval requires --reason", file=sys.stderr)
+        return 1
 
     if args.status == "pending" and row.get("action") in CANONICAL_ACTIONS:
         row["target_snapshot"] = snapshot_targets(root, row)
@@ -310,6 +322,15 @@ def cmd_decide(
                 return 1
             row["target_snapshot"] = snapshot
         errors = validate_application(root, row, observations)
+        errors.extend(
+            validate_verification(
+                root,
+                row,
+                observations,
+                verifications,
+                human_approval=args.human_approval,
+            )
+        )
         if errors:
             print(
                 f"error: candidate {args.candidate_id} is not applicable:",
@@ -318,6 +339,11 @@ def cmd_decide(
             for error in errors:
                 print(f"  - {error}", file=sys.stderr)
             return 1
+        if args.human_approval:
+            row["human_approval"] = {
+                "reason": args.reason,
+                "approved_at": utc_now(),
+            }
 
     row["decided_at"] = utc_now()
     validate_candidate(row)
@@ -390,8 +416,14 @@ def parse_args(argv=None):
     decide.add_argument("--durability", choices=sorted(DURABILITIES))
     decide.add_argument("--action", choices=sorted(ACTIONS))
     decide.add_argument("--status", choices=sorted(STATUSES))
+    decide.add_argument("--risk", choices=sorted(RISKS))
     decide.add_argument("--reason")
     decide.add_argument("--matched-page", action="append")
+    decide.add_argument(
+        "--human-approval",
+        action="store_true",
+        help="explicit human resolution for a needs_human verification",
+    )
     decide.add_argument("--json", action="store_true")
 
     expire = subparsers.add_parser("expire", help="expire old pending recent-only candidates")
@@ -408,12 +440,16 @@ def main(argv=None) -> int:
     flow_dir = configured_flow_dir(root)
     observations_path = flow_dir / "observations.jsonl"
     candidates_path = flow_dir / "candidates.jsonl"
+    verifications_path = flow_dir / "verifications.jsonl"
     observations = load_latest(observations_path, "observation_id")
     candidates = load_latest(candidates_path, "candidate_id")
+    verifications = load_latest(verifications_path, "verification_id")
     if args.command == "queue":
         return cmd_queue(args, observations, candidates)
     if args.command == "decide":
-        return cmd_decide(args, root, candidates_path, candidates, observations)
+        return cmd_decide(
+            args, root, candidates_path, candidates, observations, verifications
+        )
     return cmd_expire(args, observations, candidates_path, candidates)
 
 

@@ -11,6 +11,7 @@ knowledge changes canonical wiki pages.
 | Raw evidence | `.raw/**` | Immutable source material | Only through citations |
 | Observation ledger | `.cache/knowledge-flow/observations.jsonl` | Atomic sourced claims | Yes, as provisional recent information |
 | Candidate ledger | `.cache/knowledge-flow/candidates.jsonl` | Comparison and routing decisions | Yes, with its action/relation shown |
+| Verification ledger | `.cache/knowledge-flow/verifications.jsonl` | Independent packet/result records for high-risk application | Only as verification metadata, not knowledge |
 | Canonical knowledge | `wiki/**` | Consolidated durable knowledge | Yes, as canonical information |
 
 Both JSONL ledgers are derived caches. Deleting `.cache/knowledge-flow/` must be safe: rerunning
@@ -68,7 +69,8 @@ One JSON object per line:
   "action": "update_existing",
   "reason": "Adds a dated constraint absent from the canonical page.",
   "decided_at": "YYYY-MM-DDTHH:MM:SSZ",
-  "status": "pending"
+  "status": "pending",
+  "risk": "standard"
 }
 ```
 
@@ -82,6 +84,7 @@ Allowed values:
 - `action`: `no_op`, `add_evidence`, `update_existing`, `hold_dispute`, `promote`,
   `recent_only`, `reject`
 - `status`: `pending`, `applied`, `expired`, `rejected`
+- `risk`: optional `standard` (default when absent) or `high`. `promote` and `hold_dispute` always need independent verification; `add_evidence` and `update_existing` need it when `risk: high`.
 
 A later decision appends a complete record with the same `candidate_id`; the last valid record wins.
 Never edit old JSONL rows.
@@ -115,13 +118,13 @@ when it owns durable knowledge that cannot be represented clearly on an existing
 3. Run `wiki-vetting` for grounded/durable/duplicate/sensitive signals. Its routing action is an
    input, not proof; inspect undecided axes and retrieved evidence.
 4. Write the candidate record before applying it.
-5. Apply only `add_evidence`, `update_existing`, `hold_dispute`, or `promote`.
-6. Append the candidate again with `status: applied` after a successful canonical write.
-   `no_op` is also `applied`; `recent_only` remains `pending` until expiry or promotion;
-   `reject` uses `rejected`.
-7. Preserve raw citations on every changed factual sentence.
-8. When a newly ingested source supersedes a dated status on an existing page (e.g. approval granted after an earlier "not approved" meeting note), add a dated forward link on the older page (`[[newer-source-or-entity]]`) or update the owning entity page so retrieval on the older snapshot surfaces the resolution.
-9. When extracting or summarizing tables from `.raw/**`, inspect the lines immediately following the table for pagination or truncation markers (`Total items N`, `Items per page M`). Never publish a partial page of rows as the full count or full sum.
+5. Record a `pending` transition before editing canonical content. For canonical actions this captures `target_snapshot`; do not edit first and backfill the snapshot later.
+6. Apply only `add_evidence`, `update_existing`, `hold_dispute`, or `promote`.
+7. When independent verification is required, build a packet after the final edit, run a fresh read-only verifier, and record its result with `wiki-vetting/scripts/verify_candidate.py`. If no fresh verifier is available, leave the candidate pending.
+8. Append the candidate again with `status: applied` after a successful canonical write. The command rechecks source hashes/quotes, target changes, citations, supported-page evidence, and any required verification. `no_op` is also `applied`; `recent_only` remains `pending` until expiry or promotion; `reject` uses `rejected`.
+9. Preserve raw citations on every changed factual sentence.
+10. When a newly ingested source supersedes a dated status on an existing page (e.g. approval granted after an earlier "not approved" meeting note), add a dated forward link on the older page (`[[newer-source-or-entity]]`) or update the owning entity page so retrieval on the older snapshot surfaces the resolution.
+11. When extracting or summarizing tables from `.raw/**`, inspect the lines immediately following the table for pagination or truncation markers (`Total items N`, `Items per page M`). Never publish a partial page of rows as the full count or full sum.
 
 An ingest that yields only `no_op`, `recent_only`, or `reject` changes no wiki page, index, hot
 cache, dashboard, or wiki log. It may update `.raw/.manifest.json` and the derived ledgers. Report
