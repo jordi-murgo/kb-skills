@@ -49,7 +49,9 @@ flowchart TD
   proposes candidates or scores—not evidence, approval or a final verdict.
 - **Controls that expose failure.** Ingestion routes unsupported or sensitive
   claims away from promotion; lifecycle and lint checks report missing evidence
-  and broken structure. Research briefs, document conversion and publication
+  and broken structure. Canonical application is postcondition-gated, and
+  high-risk promotions/disputes require an independent fresh-context
+  verification record. Research briefs, document conversion and publication
   have explicit review or dry-run steps. Agents still have to inspect evidence:
   a model verdict, passing test or scanner score is not a security certificate.
 - **Portable across projects.** Each skill owns its scripts and references.

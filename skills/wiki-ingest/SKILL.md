@@ -61,8 +61,8 @@ Trigger: user drops a file into `.raw/` or pastes content. Steps 1-2 (read the s
 
 3. **Extract observations before writing pages.** Read `references/knowledge-flow.md`; produce atomic claims with verbatim quotes, exact source lines, event/validity time, and deterministic IDs. Append only new records to `.cache/knowledge-flow/observations.jsonl`.
 4. **Retrieve before deciding.** Search each observation against both canonical and recent knowledge with `wiki-search.py query "<claim>" --scope all --top 8 --mode hybrid --json`. Read actual matched pages; snippets are discovery, not evidence.
-5. **Vet and route.** Use `wiki-vetting` signals plus the retrieved evidence to write one candidate record with `relation`, `durability`, `action`, and reason. The action table in `references/knowledge-flow.md` is authoritative.
-6. **Apply only the candidate action:**
+5. **Vet and route.** Use `wiki-vetting` signals plus the retrieved evidence to write one candidate record with `relation`, `durability`, `action`, and reason. Mark `risk: high` when the edit needs independent review; `promote` and `hold_dispute` always require it. The action table in `references/knowledge-flow.md` is authoritative.
+6. **Record pending before editing.** For a canonical action, append a `pending` transition through `wiki-consolidate` so it captures `target_snapshot`; then apply only that action:
    - `no_op`, `recent_only`, `reject` → no canonical write;
    - `add_evidence` → add the new citation to the existing claim without restating it;
    - `update_existing` → edit the page that already owns the subject;
@@ -70,7 +70,7 @@ Trigger: user drops a file into `.raw/` or pastes content. Steps 1-2 (read the s
    - `promote` → prefer an existing page; create a page only when no current page can own durable knowledge.
 7. **Create optional supporting pages sparingly.** Create a source page only for a reusable artifact (standard, paper, ADR, contract, design, dataset, or reference). Create entity/concept pages only when they own standalone durable knowledge; a mention never qualifies.
 8. **Apply opt-ins** only when enabled: bilingual term detection and DragonScale address assignment remain governed by `references/opt-in-features.md`.
-9. **Finish candidate state.** Append its final `status` after successful application; never rewrite ledger history.
+9. **Verify and finish candidate state.** For `promote`, `hold_dispute`, or `risk: high`, build the packet with `wiki-vetting/scripts/verify_candidate.py`, run a fresh read-only verifier, and record its result before application. Then append `status: applied`; `wiki-consolidate` rechecks sources, target changes, citations, supported evidence, and required verification. Never rewrite ledger history or self-verify.
 10. **Maintain canonical navigation once per changed batch.** Only when wiki pages changed: update affected domain/index pages, `wiki/overview.md` if the big picture changed, `wiki/index.md`, `wiki/hot.md`, one top `wiki/log.md` entry, and `wiki/dashboard.md`. Do not mutate these for observation-only/no-op ingests.
 11. **Record the manifest** with observation IDs, candidate IDs, and exact created/updated page arrays. Report counts by action, including zero canonical writes.
 
